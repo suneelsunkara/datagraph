@@ -1,0 +1,159 @@
+{
+  "schema_name": "mysql_ecommerce_schema_483",
+  "database": "MYSQL",
+  "domain": "ecommerce",
+  "files": [
+    "mysql-tables.sql",
+    "mysql-views.sql",
+    "mysql-functions.sql",
+    "mysql-procedures.sql",
+    "mysql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "ecommerce.customers",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.products",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.orders",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.order_items",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.payments",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.shipments",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.audit_log",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "ecommerce.customers_summary",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "ecommerce.above_average_orders",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "ecommerce.get_above_average_count",
+      "type": "function",
+      "source_file": "mysql-functions.sql"
+    },
+    {
+      "id": "ecommerce.update_customers_stats",
+      "type": "procedure",
+      "source_file": "mysql-procedures.sql"
+    },
+    {
+      "id": "ecommerce.customers_audit_trigger",
+      "type": "trigger",
+      "source_file": "mysql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "ecommerce.products",
+      "to": "ecommerce.customers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "ecommerce.orders",
+      "to": "ecommerce.products",
+      "type": "foreign_key"
+    },
+    {
+      "from": "ecommerce.order_items",
+      "to": "ecommerce.orders",
+      "type": "foreign_key"
+    },
+    {
+      "from": "ecommerce.payments",
+      "to": "ecommerce.order_items",
+      "type": "foreign_key"
+    },
+    {
+      "from": "ecommerce.shipments",
+      "to": "ecommerce.payments",
+      "type": "foreign_key"
+    },
+    {
+      "from": "ecommerce.customers_summary",
+      "to": "ecommerce.customers",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "ecommerce.customers_summary",
+      "to": "ecommerce.products",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "ecommerce.above_average_orders",
+      "to": "ecommerce.orders",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "ecommerce.get_above_average_count",
+      "to": "ecommerce.orders",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "ecommerce.update_customers_stats",
+      "to": "ecommerce.customers",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "ecommerce.update_customers_stats",
+      "to": "ecommerce.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "ecommerce.customers_audit_trigger",
+      "to": "ecommerce.customers",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "ecommerce.customers_audit_trigger",
+      "to": "ecommerce.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": false,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": false,
+    "complexity_level": "advanced",
+    "total_node_types": 5,
+    "total_edge_types": 6
+  }
+}

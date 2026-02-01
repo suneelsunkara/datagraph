@@ -1,0 +1,277 @@
+{
+  "schema_name": "postgresql_manufacturing_schema_485",
+  "database": "POSTGRESQL",
+  "domain": "manufacturing",
+  "files": [
+    "postgresql-tables.sql",
+    "postgresql-views.sql",
+    "postgresql-functions.sql",
+    "postgresql-procedures.sql",
+    "postgresql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "manufacturing.plants",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.machines",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.production_runs",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.materials",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.quality_checks",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.inventory",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.audit_log",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "manufacturing.active_plants",
+      "type": "cte",
+      "source_file": "postgresql-views.sql",
+      "parent_object": "manufacturing.plants_summary"
+    },
+    {
+      "id": "manufacturing.recent_machines",
+      "type": "cte",
+      "source_file": "postgresql-views.sql",
+      "parent_object": "manufacturing.plants_summary"
+    },
+    {
+      "id": "manufacturing.plants_summary",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "manufacturing.hierarchy",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "manufacturing.above_average_production_runs",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "manufacturing.machines_stats",
+      "type": "materialized_view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "manufacturing.get_above_average_count",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "manufacturing.get_rank",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "manufacturing.get_active_total",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "manufacturing.update_plants_batch",
+      "type": "procedure",
+      "source_file": "postgresql-procedures.sql"
+    },
+    {
+      "id": "manufacturing.process_and_log",
+      "type": "procedure",
+      "source_file": "postgresql-procedures.sql"
+    },
+    {
+      "id": "manufacturing.audit_plants_changes",
+      "type": "function",
+      "source_file": "postgresql-triggers.sql",
+      "is_trigger_function": true
+    },
+    {
+      "id": "manufacturing.update_machines_on_plants_change",
+      "type": "function",
+      "source_file": "postgresql-triggers.sql",
+      "is_trigger_function": true
+    },
+    {
+      "id": "manufacturing.plants_audit_trigger",
+      "type": "trigger",
+      "source_file": "postgresql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    },
+    {
+      "id": "manufacturing.plants_cascade_update",
+      "type": "trigger",
+      "source_file": "postgresql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "update"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "manufacturing.machines",
+      "to": "manufacturing.plants",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.production_runs",
+      "to": "manufacturing.machines",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.materials",
+      "to": "manufacturing.production_runs",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.quality_checks",
+      "to": "manufacturing.materials",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.inventory",
+      "to": "manufacturing.quality_checks",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.active_plants",
+      "to": "manufacturing.plants",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "manufacturing.recent_machines",
+      "to": "manufacturing.machines",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "manufacturing.plants_summary",
+      "to": "manufacturing.active_plants",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "manufacturing.plants_summary",
+      "to": "manufacturing.recent_machines",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "manufacturing.hierarchy",
+      "to": "manufacturing.plants",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "manufacturing.above_average_production_runs",
+      "to": "manufacturing.production_runs",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.machines_stats",
+      "to": "manufacturing.machines",
+      "type": "mview_dependency"
+    },
+    {
+      "from": "manufacturing.get_above_average_count",
+      "to": "manufacturing.production_runs",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.get_rank",
+      "to": "manufacturing.production_runs",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "manufacturing.get_active_total",
+      "to": "manufacturing.plants",
+      "type": "function_uses_cte"
+    },
+    {
+      "from": "manufacturing.get_active_total",
+      "to": "manufacturing.machines",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.update_plants_batch",
+      "to": "manufacturing.plants",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "manufacturing.process_and_log",
+      "to": "manufacturing.get_above_average_count",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "manufacturing.process_and_log",
+      "to": "manufacturing.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "manufacturing.plants_audit_trigger",
+      "to": "manufacturing.plants",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "manufacturing.plants_audit_trigger",
+      "to": "manufacturing.audit_plants_changes",
+      "type": "trigger_executes_function"
+    },
+    {
+      "from": "manufacturing.audit_plants_changes",
+      "to": "manufacturing.audit_log",
+      "type": "function_dependency"
+    },
+    {
+      "from": "manufacturing.plants_cascade_update",
+      "to": "manufacturing.plants",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "manufacturing.plants_cascade_update",
+      "to": "manufacturing.update_machines_on_plants_change",
+      "type": "trigger_executes_function"
+    },
+    {
+      "from": "manufacturing.update_machines_on_plants_change",
+      "to": "manufacturing.machines",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": true,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 7,
+    "total_edge_types": 13
+  }
+}

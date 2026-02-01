@@ -1,0 +1,159 @@
+{
+  "schema_name": "mysql_manufacturing_schema_315",
+  "database": "MYSQL",
+  "domain": "manufacturing",
+  "files": [
+    "mysql-tables.sql",
+    "mysql-views.sql",
+    "mysql-functions.sql",
+    "mysql-procedures.sql",
+    "mysql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "manufacturing.plants",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.machines",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.production_runs",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.materials",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.quality_checks",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.inventory",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.audit_log",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "manufacturing.plants_summary",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "manufacturing.above_average_production_runs",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "manufacturing.get_above_average_count",
+      "type": "function",
+      "source_file": "mysql-functions.sql"
+    },
+    {
+      "id": "manufacturing.update_plants_stats",
+      "type": "procedure",
+      "source_file": "mysql-procedures.sql"
+    },
+    {
+      "id": "manufacturing.plants_audit_trigger",
+      "type": "trigger",
+      "source_file": "mysql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "manufacturing.machines",
+      "to": "manufacturing.plants",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.production_runs",
+      "to": "manufacturing.machines",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.materials",
+      "to": "manufacturing.production_runs",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.quality_checks",
+      "to": "manufacturing.materials",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.inventory",
+      "to": "manufacturing.quality_checks",
+      "type": "foreign_key"
+    },
+    {
+      "from": "manufacturing.plants_summary",
+      "to": "manufacturing.plants",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.plants_summary",
+      "to": "manufacturing.machines",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "manufacturing.above_average_production_runs",
+      "to": "manufacturing.production_runs",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.get_above_average_count",
+      "to": "manufacturing.production_runs",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "manufacturing.update_plants_stats",
+      "to": "manufacturing.plants",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "manufacturing.update_plants_stats",
+      "to": "manufacturing.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "manufacturing.plants_audit_trigger",
+      "to": "manufacturing.plants",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "manufacturing.plants_audit_trigger",
+      "to": "manufacturing.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": false,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": false,
+    "complexity_level": "advanced",
+    "total_node_types": 5,
+    "total_edge_types": 6
+  }
+}

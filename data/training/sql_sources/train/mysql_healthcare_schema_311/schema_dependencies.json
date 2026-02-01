@@ -1,0 +1,159 @@
+{
+  "schema_name": "mysql_healthcare_schema_311",
+  "database": "MYSQL",
+  "domain": "healthcare",
+  "files": [
+    "mysql-tables.sql",
+    "mysql-views.sql",
+    "mysql-functions.sql",
+    "mysql-procedures.sql",
+    "mysql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "healthcare.patients",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.doctors",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.appointments",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.prescriptions",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.medical_records",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.insurance_claims",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.audit_log",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "healthcare.patients_summary",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "healthcare.above_average_appointments",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "healthcare.get_above_average_count",
+      "type": "function",
+      "source_file": "mysql-functions.sql"
+    },
+    {
+      "id": "healthcare.update_patients_stats",
+      "type": "procedure",
+      "source_file": "mysql-procedures.sql"
+    },
+    {
+      "id": "healthcare.patients_audit_trigger",
+      "type": "trigger",
+      "source_file": "mysql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "healthcare.doctors",
+      "to": "healthcare.patients",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.appointments",
+      "to": "healthcare.doctors",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.prescriptions",
+      "to": "healthcare.appointments",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.medical_records",
+      "to": "healthcare.prescriptions",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.insurance_claims",
+      "to": "healthcare.medical_records",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.patients_summary",
+      "to": "healthcare.patients",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.patients_summary",
+      "to": "healthcare.doctors",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "healthcare.above_average_appointments",
+      "to": "healthcare.appointments",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.get_above_average_count",
+      "to": "healthcare.appointments",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.update_patients_stats",
+      "to": "healthcare.patients",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "healthcare.update_patients_stats",
+      "to": "healthcare.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "healthcare.patients_audit_trigger",
+      "to": "healthcare.patients",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "healthcare.patients_audit_trigger",
+      "to": "healthcare.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": false,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": false,
+    "complexity_level": "advanced",
+    "total_node_types": 5,
+    "total_edge_types": 6
+  }
+}

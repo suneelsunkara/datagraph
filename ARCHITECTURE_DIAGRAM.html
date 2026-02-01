@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataGraph AI v3.0 - System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 4px;
+            padding: 48px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e1e4e8;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0d1117;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .version-badge {
+            text-align: center;
+            display: inline-block;
+            background: #0366d6;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #586069;
+            font-size: 1.1rem;
+            margin-bottom: 48px;
+        }
+
+        /* LAYER SYSTEM */
+        .layer {
+            margin-bottom: 80px;
+        }
+
+        .layer-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6a737d;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #d0d7de;
+        }
+
+        .layer-content {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        /* STANDARD BOX SIZES */
+        .box {
+            background: #ffffff;
+            border: 2px solid;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 140px;
+        }
+
+        .box-small { width: 280px; }
+        .box-medium { width: 380px; }
+        .box-large { width: 480px; }
+        .box-xl { width: 600px; }
+
+        .box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .box-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .box-icon {
+            font-size: 18px;
+            line-height: 1;
+            opacity: 0.9;
+        }
+
+        .box-title {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .box-desc {
+            font-size: 13px;
+            color: #586069;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .box-meta {
+            font-size: 11px;
+            color: #6a737d;
+            padding-top: 12px;
+            border-top: 1px solid #e1e4e8;
+            line-height: 1.4;
+        }
+
+        /* PROFESSIONAL COLOR PALETTE - Architecture Diagram Standard */
+        .color-blue { border-color: #2563eb; }
+        .color-blue .box-title { color: #1e40af; }
+
+        .color-teal { border-color: #0d9488; }
+        .color-teal .box-title { color: #0f766e; }
+
+        .color-green { border-color: #059669; }
+        .color-green .box-title { color: #047857; }
+
+        .color-orange { border-color: #ea580c; }
+        .color-orange .box-title { color: #c2410c; }
+
+        .color-purple { border-color: #7c3aed; }
+        .color-purple .box-title { color: #6d28d9; }
+
+        .color-pink { border-color: #dc2626; }
+        .color-pink .box-title { color: #b91c1c; }
+
+        /* ARROWS */
+        .arrow-down {
+            width: 3px;
+            height: 50px;
+            background: linear-gradient(to bottom, #6a737d 0%, #6a737d 85%, transparent 85%);
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .arrow-down::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-top: 10px solid #6a737d;
+        }
+
+        /* GRID FOR EXTRACTION ENGINES */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 280px);
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* WORKFLOW STEPS */
+        .workflow-container {
+            background: #f6f8fa;
+            border: 2px solid #d0d7de;
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 60px;
+        }
+
+        .workflow-title {
+            text-align: center;
+            color: #0d1117;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .workflow-step {
+            background: white;
+            border: 2px solid #d0d7de;
+            border-radius: 4px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #586069;
+            font-weight: 600;
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: #0366d6;
+            color: white;
+            border-radius: 50%;
+            line-height: 32px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .step-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0d1117;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: #586069;
+            line-height: 1.4;
+        }
+
+        /* STORAGE GRID */
+        .storage-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .storage-column {
+            background: #f6f8fa;
+            border: 2px solid #7c3aed;
+            border-radius: 4px;
+            padding: 24px;
+        }
+
+        .storage-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6d28d9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .storage-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .storage-box {
+            background: white;
+            border: 2px solid #7c3aed;
+            border-radius: 4px;
+            padding: 16px;
+        }
+
+        .storage-box-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6d28d9;
+            margin-bottom: 6px;
+        }
+
+        .storage-box-desc {
+            font-size: 12px;
+            color: #586069;
+            line-height: 1.4;
+        }
+
+        /* FEATURE GRID */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+            padding: 32px;
+            background: #f6f8fa;
+            border-radius: 4px;
+            border: 1px solid #d0d7de;
+        }
+
+        .feature-box {
+            background: white;
+            border: 2px solid #059669;
+            border-radius: 4px;
+            padding: 20px;
+        }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .feature-icon {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+
+        .feature-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #047857;
+        }
+
+        .feature-desc {
+            font-size: 13px;
+            color: #586069;
+            line-height: 1.5;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0d1117;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .note {
+            text-align: center;
+            margin-top: 48px;
+            padding: 24px;
+            background: #f6f8fa;
+            border-radius: 4px;
+            border: 1px solid #d0d7de;
+            font-size: 12px;
+            color: #586069;
+            line-height: 1.6;
+        }
+
+        .note strong {
+            color: #0d1117;
+        }
+
+        .highlight-box {
+            background: #0366d6;
+            color: white;
+            padding: 24px;
+            border-radius: 4px;
+            margin-bottom: 40px;
+            text-align: center;
+            border: 2px solid #0349a6;
+        }
+
+        .highlight-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .highlight-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <span class="version-badge">VERSION 3.0 - HIERARCHICAL MULTI-TENANT</span>
+        </div>
+        <h1>DataGraph AI - System Architecture</h1>
+        <p class="subtitle">AI-Powered Data Model Dependency Extraction Platform</p>
+
+        <!-- NEW IN V3.0 HIGHLIGHT -->
+        <div class="highlight-box">
+            <div class="highlight-title">🎯 New in v3.0: Hierarchical Multi-Tenant Workflow</div>
+            <div class="highlight-desc">
+                Organize your data models by Customer → Business Unit → Use Case<br>
+                With PostgreSQL metadata storage (Lakebase) and streamlined navigation
+            </div>
+        </div>
+
+        <!-- USER WORKFLOW -->
+        <div class="workflow-container">
+            <div class="workflow-title">Complete User Journey (4 Steps)</div>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">SETUP</div>
+                    <div class="step-desc">Create Customer → Business Unit → Use Case</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">UPLOAD</div>
+                    <div class="step-desc">SQL, Power BI (.pbix), or Diagrams</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">EXTRACT</div>
+                    <div class="step-desc">AI extracts dependencies + saves to Lakebase</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">VIEW GRAPH</div>
+                    <div class="step-desc">Interactive visualization & export</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SYSTEM ARCHITECTURE OVERVIEW -->
+        <div class="layer">
+            <div class="layer-label">System Architecture - Databricks Workspace Components</div>
+            <div style="background: #f6f8fa; border: 2px solid #2563eb; border-radius: 4px; padding: 32px; margin: 20px 0;">
+                
+                <!-- Databricks Apps Container -->
+                <div style="background: white; border: 2px solid #0d9488; border-radius: 4px; padding: 24px; margin-bottom: 24px;">
+                    <div style="text-align: center; font-weight: 600; color: #0f766e; margin-bottom: 16px; font-size: 14px;">
+                        ☁️ DATABRICKS APPS (APP CONTAINER)
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div style="background: #f6f8fa; border: 2px solid #2563eb; border-radius: 4px; padding: 16px;">
+                            <div style="font-weight: 600; color: #1e40af; margin-bottom: 8px;">⚛️ Next.js Frontend</div>
+                            <div style="font-size: 12px; color: #586069;">Port: 8000 (Exposed)<br>OAuth User Auth<br>ReactFlow + shadcn/ui</div>
+                        </div>
+                        <div style="background: #f6f8fa; border: 2px solid #059669; border-radius: 4px; padding: 16px;">
+                            <div style="font-weight: 600; color: #047857; margin-bottom: 8px;">🚀 FastAPI Backend</div>
+                            <div style="font-size: 12px; color: #586069;">Port: 8001 (Internal)<br>4 Workers, 1800s timeout<br>Service Principal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unity Catalog Layer -->
+                <div style="background: white; border: 2px solid #7c3aed; border-radius: 4px; padding: 24px; margin-bottom: 24px;">
+                    <div style="text-align: center; font-weight: 600; color: #6d28d9; margin-bottom: 16px; font-size: 14px;">
+                        🗄️ UNITY CATALOG (METADATA LAYER)
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div style="background: #f6f8fa; border: 2px solid #7c3aed; border-radius: 4px; padding: 16px;">
+                            <div style="font-weight: 600; color: #6d28d9; margin-bottom: 8px;">📊 System Tables</div>
+                            <div style="font-size: 12px; color: #586069; line-height: 1.6;">
+                                • system.information_schema.tables<br>
+                                • system.information_schema.columns<br>
+                                • system.information_schema.table_constraints<br>
+                                • system.access.table_lineage
+                            </div>
+                        </div>
+                        <div style="background: #f6f8fa; border: 2px solid #7c3aed; border-radius: 4px; padding: 16px;">
+                            <div style="font-weight: 600; color: #6d28d9; margin-bottom: 8px;">📁 UC Volumes</div>
+                            <div style="font-size: 12px; color: #586069; line-height: 1.6;">
+                                • Uploaded files (SQL/PBIX/Images)<br>
+                                • Extraction results (JSON)<br>
+                                • Hierarchical storage by Customer/BU/Use Case
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compute & AI Layer -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                    <div style="background: white; border: 2px solid #ea580c; border-radius: 4px; padding: 20px;">
+                        <div style="font-weight: 600; color: #c2410c; margin-bottom: 8px; text-align: center;">⚡ SQL Warehouse</div>
+                        <div style="font-size: 12px; color: #586069; text-align: center; line-height: 1.5;">
+                            Serverless Compute<br>
+                            Execute metadata queries<br>
+                            /sql/1.0/warehouses/{id}
+                        </div>
+                    </div>
+                    <div style="background: white; border: 2px solid #ea580c; border-radius: 4px; padding: 20px;">
+                        <div style="font-weight: 600; color: #c2410c; margin-bottom: 8px; text-align: center;">🤖 Model Serving</div>
+                        <div style="font-size: 12px; color: #586069; text-align: center; line-height: 1.5;">
+                            • Llama 3.1 8B<br>
+                            • Llama 3.3 70B<br>
+                            • Claude Sonnet 4<br>
+                            Rate limiting enabled
+                        </div>
+                    </div>
+                    <div style="background: white; border: 2px solid #7c3aed; border-radius: 4px; padding: 20px;">
+                        <div style="font-weight: 600; color: #6d28d9; margin-bottom: 8px; text-align: center;">🗄️ Lakebase</div>
+                        <div style="font-size: 12px; color: #586069; text-align: center; line-height: 1.5;">
+                            PostgreSQL Instance<br>
+                            datagraph-metadata-db<br>
+                            • customers<br>
+                            • business_units<br>
+                            • usecases<br>
+                            • extractions
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- EXTRACTION WORKFLOW -->
+        <div class="layer">
+            <div class="layer-label">Detailed Extraction Workflow (3 Phases)</div>
+            <div style="background: #f6f8fa; border: 2px solid #059669; border-radius: 4px; padding: 32px;">
+                
+                <!-- Phase 1: Upload -->
+                <div style="background: white; border: 2px solid #2563eb; border-radius: 4px; padding: 24px; margin-bottom: 20px;">
+                    <div style="font-weight: 600; color: #1e40af; font-size: 16px; margin-bottom: 12px; text-align: center;">
+                        📤 PHASE 1: UPLOAD
+                    </div>
+                    <div style="font-size: 13px; color: #0d1117; line-height: 1.8; padding: 0 20px;">
+                        1. User uploads files (SQL/Power BI/Images) via frontend<br>
+                        2. POST /api/upload-sources<br>
+                        3. Files saved to UC Volume:<br>
+                        <code style="background: #f6f8fa; padding: 4px 8px; border-radius: 3px; font-size: 11px; border: 1px solid #d0d7de;">
+                            /Volumes/{catalog}/{schema}/{volume}/customers/{c}/{b}/{u}/inputs/{source_type}/{session_id}/
+                        </code><br>
+                        4. Session metadata saved to Lakebase extractions table
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 16px 0; font-size: 24px; color: #6a737d;">⬇️</div>
+
+                <!-- Phase 2: Extraction -->
+                <div style="background: white; border: 2px solid #059669; border-radius: 4px; padding: 24px; margin-bottom: 20px;">
+                    <div style="font-weight: 600; color: #047857; font-size: 16px; margin-bottom: 12px; text-align: center;">
+                        🤖 PHASE 2: EXTRACTION
+                    </div>
+                    <div style="font-size: 13px; color: #0d1117; line-height: 1.8; padding: 0 20px;">
+                        1. User triggers extraction → POST /api/extract<br>
+                        2. Backend reads file from Volume<br>
+                        3. <strong>IF Unity Catalog Source:</strong><br>
+                        &nbsp;&nbsp;&nbsp;• SQL Warehouse queries system.information_schema.* tables<br>
+                        &nbsp;&nbsp;&nbsp;• Extract FK constraints from table_constraints<br>
+                        &nbsp;&nbsp;&nbsp;• Parse table_lineage for dependencies<br>
+                        &nbsp;&nbsp;&nbsp;<strong>OR IF SQL/Power BI/Image Source:</strong><br>
+                        &nbsp;&nbsp;&nbsp;• Construct AI prompt with structured XML<br>
+                        &nbsp;&nbsp;&nbsp;• Call Model Serving endpoint (Llama/Claude)<br>
+                        &nbsp;&nbsp;&nbsp;• Parse JSON response<br>
+                        &nbsp;&nbsp;&nbsp;• Validate output schema<br>
+                        4. Results: <code style="background: #f6f8fa; padding: 4px 8px; border-radius: 3px; font-size: 11px; border: 1px solid #d0d7de;">{ nodes: [...], edges: [...], metadata: {...} }</code><br>
+                        5. Save to Volume: results/{extraction_id}.json<br>
+                        6. Update Lakebase: extractions.status = 'completed'
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 16px 0; font-size: 24px; color: #6a737d;">⬇️</div>
+
+                <!-- Phase 3: Visualization -->
+                <div style="background: white; border: 2px solid #7c3aed; border-radius: 4px; padding: 24px;">
+                    <div style="font-weight: 600; color: #6d28d9; font-size: 16px; margin-bottom: 12px; text-align: center;">
+                        📊 PHASE 3: VISUALIZATION
+                    </div>
+                    <div style="font-size: 13px; color: #0d1117; line-height: 1.8; padding: 0 20px;">
+                        1. Frontend fetches results → GET /api/results/{extraction_id}<br>
+                        2. ReactFlow renders dependency graph<br>
+                        3. ERD Diagram component renders tables with PK/FK<br>
+                        4. User exports: JSON, CSV, Cypher, PNG
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- AUTHENTICATION FLOW -->
+        <div class="layer">
+            <div class="layer-label">Authentication & Security Flow</div>
+            <div style="background: white; border: 2px solid #d0d7de; border-radius: 4px; padding: 32px; margin: 20px 0;">
+                
+                <!-- Horizontal Flow -->
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 32px; overflow-x: auto;">
+                    
+                    <!-- Box 1: User Browser -->
+                    <div style="background: white; border: 2px solid #24292f; padding: 16px; min-width: 180px; text-align: center;">
+                        <div style="font-weight: 600; color: #24292f; margin-bottom: 8px; font-size: 14px;">User Browser</div>
+                        <div style="font-size: 11px; color: #586069;">Access app URL</div>
+                    </div>
+
+                    <!-- Arrow 1 -->
+                    <div style="display: flex; align-items: center; padding: 0 8px;">
+                        <div style="font-size: 20px; color: #6a737d;">→</div>
+                    </div>
+
+                    <!-- Box 2: Databricks Apps OAuth -->
+                    <div style="background: white; border: 2px solid #24292f; padding: 16px; min-width: 180px; text-align: center;">
+                        <div style="font-weight: 600; color: #24292f; margin-bottom: 8px; font-size: 14px;">Databricks Apps OAuth</div>
+                        <div style="font-size: 11px; color: #586069;">OAuth token issued</div>
+                    </div>
+
+                    <!-- Arrow 2 -->
+                    <div style="display: flex; align-items: center; padding: 0 8px;">
+                        <div style="font-size: 20px; color: #6a737d;">→</div>
+                    </div>
+
+                    <!-- Box 3: Next.js Frontend -->
+                    <div style="background: white; border: 2px solid #24292f; padding: 16px; min-width: 180px; text-align: center;">
+                        <div style="font-weight: 600; color: #24292f; margin-bottom: 8px; font-size: 14px;">Next.js Frontend</div>
+                        <div style="font-size: 11px; color: #586069;">Port 8000</div>
+                    </div>
+
+                    <!-- Arrow 3 -->
+                    <div style="display: flex; align-items: center; padding: 0 8px;">
+                        <div style="font-size: 20px; color: #6a737d;">→</div>
+                    </div>
+
+                    <!-- Box 4: FastAPI Backend -->
+                    <div style="background: white; border: 2px solid #24292f; padding: 16px; min-width: 180px; text-align: center;">
+                        <div style="font-weight: 600; color: #24292f; margin-bottom: 8px; font-size: 14px;">FastAPI Backend</div>
+                        <div style="font-size: 11px; color: #586069;">Port 8001<br>Validates token</div>
+                    </div>
+
+                    <!-- Arrow 4 -->
+                    <div style="display: flex; align-items: center; padding: 0 8px;">
+                        <div style="font-size: 20px; color: #6a737d;">→</div>
+                    </div>
+
+                    <!-- Box 5: Databricks Services -->
+                    <div style="background: white; border: 2px solid #24292f; padding: 16px; min-width: 180px; text-align: center;">
+                        <div style="font-weight: 600; color: #24292f; margin-bottom: 8px; font-size: 14px;">Databricks Services</div>
+                        <div style="font-size: 11px; color: #586069;">Model Serving<br>SQL Warehouse<br>Unity Catalog</div>
+                    </div>
+
+                </div>
+
+                <!-- Key Security Points -->
+                <div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px; padding: 20px;">
+                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 12px; color: #24292f;">Security Key Points:</div>
+                    <div style="font-size: 12px; color: #586069; line-height: 1.8;">
+                        • User Auth: OAuth 2.0 (no manual token management)<br>
+                        • Backend Auth: Service Principal (auto-created by Databricks Apps)<br>
+                        • Token Storage: None (OAuth tokens never stored)<br>
+                        • Prompt Injection: 25+ pattern detection<br>
+                        • Rate Limiting: Model Serving level enforcement<br>
+                        • Audit Logging: All actions tracked in Lakebase
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- DEPLOYMENT LAYER -->
+        <div class="layer">
+            <div class="layer-label">Deployment Targets</div>
+            <div class="layer-content">
+                <div class="box box-medium color-blue">
+                    <div class="box-header">
+                        <span class="box-icon">💻</span>
+                        <span class="box-title">Local Development</span>
+                    </div>
+                    <div class="box-desc">Next.js (port 3000) + FastAPI (port 8000) + PostgreSQL (Lakebase)</div>
+                    <div class="box-meta">Local filesystem • Hot reload • Docker PostgreSQL</div>
+                </div>
+
+                <div class="box box-medium color-blue">
+                    <div class="box-header">
+                        <span class="box-icon">☁️</span>
+                        <span class="box-title">Databricks Apps (Production)</span>
+                    </div>
+                    <div class="box-desc">Next.js (port 8000) + FastAPI (port 8001, 4 workers) + Databricks Lakebase</div>
+                    <div class="box-meta">Unity Catalog Volumes • Auto-scaling • OAuth</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- PRESENTATION LAYER -->
+        <div class="layer">
+            <div class="layer-label">Presentation Layer</div>
+            <div class="layer-content">
+                <div class="box box-medium color-teal">
+                    <div class="box-header">
+                        <span class="box-icon">⚛️</span>
+                        <span class="box-title">Next.js 16 Frontend</span>
+                    </div>
+                    <div class="box-desc">🆕 Hierarchical Navigation: Dashboard → Customers → BUs → Use Cases → Upload → Extract → Graph View | History | Merge | Export | Analytics | Settings</div>
+                    <div class="box-meta">TypeScript • Tailwind • shadcn/ui • ReactFlow • Context API</div>
+                </div>
+
+                <div class="box box-medium color-green">
+                    <div class="box-header">
+                        <span class="box-icon">🚀</span>
+                        <span class="box-title">FastAPI Backend (4 Workers)</span>
+                    </div>
+                    <div class="box-desc">🆕 Hierarchy API + Upload + Extract + Lakebase Integration | SSE Streaming | Background Tasks | Session Management</div>
+                    <div class="box-meta">psutil monitoring • CPU • Memory • Active Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- EXTRACTION LAYER -->
+        <div class="layer">
+            <div class="layer-label">Extraction Engines (AI-Powered)</div>
+            <div class="grid-4">
+                <div class="box box-small color-green">
+                    <div class="box-header">
+                        <span class="box-icon">🗃️</span>
+                        <span class="box-title">SQL Extractor</span>
+                    </div>
+                    <div class="box-desc">DDL, procedures, functions, triggers, views</div>
+                    <div class="box-meta">Oracle • MySQL • PostgreSQL • SQL Server • Snowflake</div>
+                </div>
+
+                <div class="box box-small color-green">
+                    <div class="box-header">
+                        <span class="box-icon">📊</span>
+                        <span class="box-title">Power BI Extractor</span>
+                    </div>
+                    <div class="box-desc">🆕 Direct .pbix upload | Unzip → ReportLayout.json</div>
+                    <div class="box-meta">Tables • Measures • DAX • Relationships</div>
+                </div>
+
+                <div class="box box-small color-green">
+                    <div class="box-header">
+                        <span class="box-icon">📷</span>
+                        <span class="box-title">Vision Extractor</span>
+                    </div>
+                    <div class="box-desc">ERD diagrams, screenshots, whiteboard photos</div>
+                    <div class="box-meta">PNG • JPG • PDF | Claude Vision • GPT-4V</div>
+                </div>
+
+                <div class="box box-small color-green">
+                    <div class="box-header">
+                        <span class="box-icon">🔄</span>
+                        <span class="box-title">Merge Engine</span>
+                    </div>
+                    <div class="box-desc">Combine SQL + Power BI + Diagrams</div>
+                    <div class="box-meta">Unified graph • Source tracking</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- MODEL ORCHESTRATION -->
+        <div class="layer">
+            <div class="layer-label">Model Orchestration</div>
+            <div class="layer-content">
+                <div class="box box-large color-green">
+                    <div class="box-header">
+                        <span class="box-icon">🔍</span>
+                        <span class="box-title">Model Adapter (Unified Interface)</span>
+                    </div>
+                    <div class="box-desc">Prompt engineering • Response parsing • Retry logic • Error handling • Confidence scoring • Progress tracking</div>
+                    <div class="box-meta">Supports: Databricks Foundation Models • External APIs (Claude • GPT-4)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- AI MODELS -->
+        <div class="layer">
+            <div class="layer-label">AI Inference Layer</div>
+            <div class="grid-4">
+                <div class="box box-small color-orange">
+                    <div class="box-header">
+                        <span class="box-icon">⚡</span>
+                        <span class="box-title">Llama 3.1 8B</span>
+                    </div>
+                    <div class="box-desc">Fast, Cost-Efficient</div>
+                    <div class="box-meta">128K context<br>F1: ~90%<br>~5s | $0.026</div>
+                </div>
+
+                <div class="box box-small color-orange">
+                    <div class="box-header">
+                        <span class="box-icon">🚀</span>
+                        <span class="box-title">Llama 3.3 70B</span>
+                    </div>
+                    <div class="box-desc">Balanced Accuracy</div>
+                    <div class="box-meta">128K context<br>F1: ~93%<br>~8s | $0.26</div>
+                </div>
+
+                <div class="box box-small color-orange">
+                    <div class="box-header">
+                        <span class="box-icon">⭐</span>
+                        <span class="box-title">Claude Sonnet 4</span>
+                    </div>
+                    <div class="box-desc">Highest Accuracy</div>
+                    <div class="box-meta">200K context<br>F1: ~95%<br>~10s | $0.78</div>
+                </div>
+
+                <div class="box box-small color-orange">
+                    <div class="box-header">
+                        <span class="box-icon">👁️</span>
+                        <span class="box-title">Vision Models</span>
+                    </div>
+                    <div class="box-desc">Image Understanding</div>
+                    <div class="box-meta">Claude 3.5 Vision<br>GPT-4 Vision<br>90-95% accuracy</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-down"></div>
+
+        <!-- STORAGE -->
+        <div class="layer">
+            <div class="layer-label">🆕 Persistent Storage (Dual-Layer Architecture)</div>
+            <div class="storage-grid">
+                <!-- Lakebase (Metadata) -->
+                <div class="storage-column">
+                    <div class="storage-header">🆕 Lakebase (PostgreSQL) - Metadata</div>
+                    <div class="storage-items">
+                        <div class="storage-box">
+                            <div class="storage-box-title">📋 Hierarchy Tables</div>
+                            <div class="storage-box-desc">customers • business_units • usecases</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">📊 Extraction Metadata</div>
+                            <div class="storage-box-desc">session_id • node/edge counts • confidence • processing_time • source_product</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">⚡ Fast Queries</div>
+                            <div class="storage-box-desc">Indexed for <100ms hierarchy tree load</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">🔧 Setup</div>
+                            <div class="storage-box-desc">Local: PostgreSQL 14+ or Docker<br>Production: Databricks Lakebase (auto-managed)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unity Catalog Volumes (Files) -->
+                <div class="storage-column">
+                    <div class="storage-header">Unity Catalog Volumes - Files</div>
+                    <div class="storage-items">
+                        <div class="storage-box">
+                            <div class="storage-box-title">🗂️ Hierarchical Structure</div>
+                            <div class="storage-box-desc">customers/{C}/{B}/{U}/inputs/<br>customers/{C}/{B}/{U}/extracts/</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">📄 Actual Graph Data</div>
+                            <div class="storage-box-desc">nodes[], edges[], confidence, metadata (JSON files)</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">🎯 Training Data</div>
+                            <div class="storage-box-desc">700+ schemas • training/sql_sources/{train,val,test}</div>
+                        </div>
+                        <div class="storage-box">
+                            <div class="storage-box-title">💾 Local Fallback</div>
+                            <div class="storage-box-desc">./data/ directory for local development</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KEY FEATURES -->
+        <div>
+            <div class="section-title">🎯 Core Features & Capabilities</div>
+            <div class="feature-grid">
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🏢</span>
+                        <span class="feature-title">🆕 Hierarchical Organization</span>
+                    </div>
+                    <div class="feature-desc">Customer → Business Unit → Use Case structure. Multi-tenant ready. Sidebar tree navigation.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🗄️</span>
+                        <span class="feature-title">🆕 Lakebase Integration</span>
+                    </div>
+                    <div class="feature-desc">PostgreSQL metadata storage. Fast queries. Extraction history tracking. Performance metrics.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">📊</span>
+                        <span class="feature-title">🆕 Power BI .pbix Support</span>
+                    </div>
+                    <div class="feature-desc">Direct .pbix upload. Auto-extract ReportLayout.json. Hierarchical parsing. Tables + Measures + DAX.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">📤</span>
+                        <span class="feature-title">Context-Aware Upload</span>
+                    </div>
+                    <div class="feature-desc">Source type pre-selection. Drag & drop. Preserves usecase context. Smart navigation.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🤖</span>
+                        <span class="feature-title">AI Extraction</span>
+                    </div>
+                    <div class="feature-desc">Async background tasks. SSE streaming. Real-time progress. Auto-save to Lakebase.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🗺️</span>
+                        <span class="feature-title">Interactive Graph</span>
+                    </div>
+                    <div class="feature-desc">ReactFlow visualization. 3 layouts. Filter, search, zoom. Export JSON/Cypher/CSV/PNG.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🔄</span>
+                        <span class="feature-title">Merge Extractions</span>
+                    </div>
+                    <div class="feature-desc">Combine SQL + Power BI + Diagrams within use case. Unified graph with source tracking.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">📜</span>
+                        <span class="feature-title">Extraction History</span>
+                    </div>
+                    <div class="feature-desc">View all past extractions. Filter by customer/BU/source. Compare over time.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">🧪</span>
+                        <span class="feature-title">Model Testing</span>
+                    </div>
+                    <div class="feature-desc">700+ schemas. Train/val/test splits. Streaming results. F1/precision/recall metrics.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">📈</span>
+                        <span class="feature-title">Model Comparison</span>
+                    </div>
+                    <div class="feature-desc">Side-by-side F1, latency, cost. Charts by database, domain, complexity.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">📊</span>
+                        <span class="feature-title">Admin Analytics</span>
+                    </div>
+                    <div class="feature-desc">User activity. Success rates. Source breakdown. Performance tracking.</div>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-header">
+                        <span class="feature-icon">💡</span>
+                        <span class="feature-title">Feedback System</span>
+                    </div>
+                    <div class="feature-desc">Feature voting. Product backlog. Status tracking. User engagement.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER NOTE -->
+        <div class="note">
+            <strong>🆕 Version 3.0 Highlights:</strong> Hierarchical multi-tenant workflow • Lakebase metadata storage • Power BI .pbix support • Streamlined navigation • Context preservation
+            <br><br>
+            <strong>📊 Tech Stack:</strong> Next.js 16 (TypeScript) • FastAPI (Python) • PostgreSQL (Lakebase) • ReactFlow • shadcn/ui • Unity Catalog Volumes
+            <br><br>
+            <strong>🔄 Data Flow:</strong> User → Dashboard → Create Hierarchy → Upload (by use case) → FastAPI (SSE/REST) → AI Models → Extract → Save (Lakebase metadata + Volume files) → View Graph
+            <br><br>
+            <strong>🗄️ Unity Catalog Extraction (3-Layer):</strong> Layer 1 (80%): Query system.information_schema.* tables • Layer 2 (15%): Parse system.access.table_lineage • Layer 3 (5%): AI inference for complex SQL views/procedures
+            <br><br>
+            <strong>☁️ Deployment:</strong> Local (PostgreSQL + hot reload) or Databricks Apps (Next.js:8000 exposed, FastAPI:8001 internal, Lakebase + 4 workers + OAuth)
+            <br><br>
+            <strong>🎯 Supported Sources:</strong> SQL (Oracle, PostgreSQL, MySQL, SQL Server, Snowflake) • Power BI (.pbix) • Diagrams (PNG/JPG/PDF via Vision AI) • Unity Catalog (live connection)
+        </div>
+    </div>
+</body>
+</html>

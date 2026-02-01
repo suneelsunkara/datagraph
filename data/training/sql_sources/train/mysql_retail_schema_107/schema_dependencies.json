@@ -1,0 +1,159 @@
+{
+  "schema_name": "mysql_retail_schema_107",
+  "database": "MYSQL",
+  "domain": "retail",
+  "files": [
+    "mysql-tables.sql",
+    "mysql-views.sql",
+    "mysql-functions.sql",
+    "mysql-procedures.sql",
+    "mysql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "retail.stores",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.employees",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.inventory",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.sales",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.suppliers",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.products",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.audit_log",
+      "type": "table",
+      "source_file": "mysql-tables.sql"
+    },
+    {
+      "id": "retail.stores_summary",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "retail.above_average_inventory",
+      "type": "view",
+      "source_file": "mysql-views.sql"
+    },
+    {
+      "id": "retail.get_above_average_count",
+      "type": "function",
+      "source_file": "mysql-functions.sql"
+    },
+    {
+      "id": "retail.update_stores_stats",
+      "type": "procedure",
+      "source_file": "mysql-procedures.sql"
+    },
+    {
+      "id": "retail.stores_audit_trigger",
+      "type": "trigger",
+      "source_file": "mysql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "retail.employees",
+      "to": "retail.stores",
+      "type": "foreign_key"
+    },
+    {
+      "from": "retail.inventory",
+      "to": "retail.employees",
+      "type": "foreign_key"
+    },
+    {
+      "from": "retail.sales",
+      "to": "retail.inventory",
+      "type": "foreign_key"
+    },
+    {
+      "from": "retail.suppliers",
+      "to": "retail.sales",
+      "type": "foreign_key"
+    },
+    {
+      "from": "retail.products",
+      "to": "retail.suppliers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "retail.stores_summary",
+      "to": "retail.stores",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "retail.stores_summary",
+      "to": "retail.employees",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "retail.above_average_inventory",
+      "to": "retail.inventory",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "retail.get_above_average_count",
+      "to": "retail.inventory",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "retail.update_stores_stats",
+      "to": "retail.stores",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "retail.update_stores_stats",
+      "to": "retail.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "retail.stores_audit_trigger",
+      "to": "retail.stores",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "retail.stores_audit_trigger",
+      "to": "retail.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": false,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": false,
+    "complexity_level": "advanced",
+    "total_node_types": 5,
+    "total_edge_types": 6
+  }
+}

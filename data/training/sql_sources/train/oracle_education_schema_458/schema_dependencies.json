@@ -1,0 +1,216 @@
+{
+  "schema_name": "oracle_education_schema_458",
+  "database": "ORACLE",
+  "domain": "education",
+  "files": [
+    "oracle-tables.sql",
+    "oracle-views.sql",
+    "oracle-functions.sql",
+    "oracle-procedures.sql",
+    "oracle-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "education.students",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.teachers",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.courses",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.enrollments",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.grades",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.departments",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.audit_log",
+      "type": "table",
+      "source_file": "oracle-tables.sql"
+    },
+    {
+      "id": "education.active_students",
+      "type": "cte",
+      "source_file": "oracle-views.sql",
+      "parent_object": "education.students_summary"
+    },
+    {
+      "id": "education.recent_teachers",
+      "type": "cte",
+      "source_file": "oracle-views.sql",
+      "parent_object": "education.students_summary"
+    },
+    {
+      "id": "education.students_summary",
+      "type": "view",
+      "source_file": "oracle-views.sql"
+    },
+    {
+      "id": "education.hierarchy",
+      "type": "view",
+      "source_file": "oracle-views.sql"
+    },
+    {
+      "id": "education.above_average_courses",
+      "type": "view",
+      "source_file": "oracle-views.sql"
+    },
+    {
+      "id": "education.teachers_stats",
+      "type": "materialized_view",
+      "source_file": "oracle-views.sql"
+    },
+    {
+      "id": "education.get_above_average_count",
+      "type": "function",
+      "source_file": "oracle-functions.sql"
+    },
+    {
+      "id": "education.get_total_active",
+      "type": "function",
+      "source_file": "oracle-functions.sql"
+    },
+    {
+      "id": "education.update_students_stats",
+      "type": "procedure",
+      "source_file": "oracle-procedures.sql"
+    },
+    {
+      "id": "education.students_audit_trigger",
+      "type": "trigger",
+      "source_file": "oracle-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "education.teachers",
+      "to": "education.students",
+      "type": "foreign_key"
+    },
+    {
+      "from": "education.courses",
+      "to": "education.teachers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "education.enrollments",
+      "to": "education.courses",
+      "type": "foreign_key"
+    },
+    {
+      "from": "education.grades",
+      "to": "education.enrollments",
+      "type": "foreign_key"
+    },
+    {
+      "from": "education.departments",
+      "to": "education.grades",
+      "type": "foreign_key"
+    },
+    {
+      "from": "education.active_students",
+      "to": "education.students",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "education.recent_teachers",
+      "to": "education.teachers",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "education.students_summary",
+      "to": "education.active_students",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "education.students_summary",
+      "to": "education.recent_teachers",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "education.hierarchy",
+      "to": "education.students",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "education.above_average_courses",
+      "to": "education.courses",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "education.teachers_stats",
+      "to": "education.teachers",
+      "type": "mview_dependency"
+    },
+    {
+      "from": "education.get_above_average_count",
+      "to": "education.courses",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "education.get_total_active",
+      "to": "education.get_above_average_count",
+      "type": "function_calls_function"
+    },
+    {
+      "from": "education.update_students_stats",
+      "to": "education.students",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "education.update_students_stats",
+      "to": "education.get_above_average_count",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "education.update_students_stats",
+      "to": "education.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "education.students_audit_trigger",
+      "to": "education.students",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "education.students_audit_trigger",
+      "to": "education.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": true,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 7,
+    "total_edge_types": 10
+  }
+}

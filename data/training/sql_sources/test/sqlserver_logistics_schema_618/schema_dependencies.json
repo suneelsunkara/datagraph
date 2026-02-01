@@ -1,0 +1,191 @@
+{
+  "schema_name": "sqlserver_logistics_schema_618",
+  "database": "SQLSERVER",
+  "domain": "logistics",
+  "files": [
+    "sqlserver-tables.sql",
+    "sqlserver-views.sql",
+    "sqlserver-functions.sql",
+    "sqlserver-procedures.sql",
+    "sqlserver-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "logistics.warehouses",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.shipments",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.routes",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.drivers",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.vehicles",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.deliveries",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.audit_log",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "logistics.active_warehouses",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "logistics.warehouses_summary"
+    },
+    {
+      "id": "logistics.recent_shipments",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "logistics.warehouses_summary"
+    },
+    {
+      "id": "logistics.warehouses_summary",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "logistics.hierarchy",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "logistics.above_average_routes",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "logistics.get_above_average_count",
+      "type": "function",
+      "source_file": "sqlserver-functions.sql"
+    },
+    {
+      "id": "logistics.update_warehouses_stats",
+      "type": "procedure",
+      "source_file": "sqlserver-procedures.sql"
+    },
+    {
+      "id": "logistics.warehouses_audit_trigger",
+      "type": "trigger",
+      "source_file": "sqlserver-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "logistics.shipments",
+      "to": "logistics.warehouses",
+      "type": "foreign_key"
+    },
+    {
+      "from": "logistics.routes",
+      "to": "logistics.shipments",
+      "type": "foreign_key"
+    },
+    {
+      "from": "logistics.drivers",
+      "to": "logistics.routes",
+      "type": "foreign_key"
+    },
+    {
+      "from": "logistics.vehicles",
+      "to": "logistics.drivers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "logistics.deliveries",
+      "to": "logistics.vehicles",
+      "type": "foreign_key"
+    },
+    {
+      "from": "logistics.active_warehouses",
+      "to": "logistics.warehouses",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "logistics.recent_shipments",
+      "to": "logistics.shipments",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "logistics.warehouses_summary",
+      "to": "logistics.active_warehouses",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "logistics.warehouses_summary",
+      "to": "logistics.recent_shipments",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "logistics.hierarchy",
+      "to": "logistics.warehouses",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "logistics.above_average_routes",
+      "to": "logistics.routes",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "logistics.get_above_average_count",
+      "to": "logistics.routes",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "logistics.update_warehouses_stats",
+      "to": "logistics.warehouses",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "logistics.update_warehouses_stats",
+      "to": "logistics.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "logistics.warehouses_audit_trigger",
+      "to": "logistics.warehouses",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "logistics.warehouses_audit_trigger",
+      "to": "logistics.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 6,
+    "total_edge_types": 8
+  }
+}

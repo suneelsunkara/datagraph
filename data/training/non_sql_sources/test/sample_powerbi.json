@@ -1,0 +1,408 @@
+{
+  "name": "Sales Analytics Dashboard",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "dataSources": [
+      {
+        "name": "SqlServer_SalesDB",
+        "connectionString": "Data Source=sql-server.company.com;Initial Catalog=SalesDB",
+        "provider": "System.Data.SqlClient",
+        "type": "structured"
+      },
+      {
+        "name": "Excel_CustomerData",
+        "connectionString": "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=C:\\Data\\customers.xlsx",
+        "provider": "Microsoft.ACE.OLEDB.12.0",
+        "type": "structured"
+      }
+    ],
+    "tables": [
+      {
+        "name": "Sales",
+        "description": "Sales transactions table",
+        "columns": [
+          {
+            "name": "OrderID",
+            "dataType": "int64",
+            "sourceColumn": "OrderID",
+            "isKey": true
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "int64",
+            "sourceColumn": "CustomerID"
+          },
+          {
+            "name": "ProductID",
+            "dataType": "int64",
+            "sourceColumn": "ProductID"
+          },
+          {
+            "name": "OrderDate",
+            "dataType": "dateTime",
+            "sourceColumn": "OrderDate"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "sourceColumn": "Quantity"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "decimal",
+            "sourceColumn": "UnitPrice"
+          },
+          {
+            "name": "Amount",
+            "dataType": "decimal",
+            "sourceColumn": "Amount"
+          }
+        ],
+        "measures": [
+          {
+            "name": "TotalSales",
+            "expression": "SUM(Sales[Amount])",
+            "formatString": "$#,##0.00",
+            "description": "Total sales amount"
+          },
+          {
+            "name": "TotalQuantity",
+            "expression": "SUM(Sales[Quantity])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "AvgOrderValue",
+            "expression": "DIVIDE([TotalSales], COUNTROWS(Sales))",
+            "formatString": "$#,##0.00"
+          },
+          {
+            "name": "YTD Sales",
+            "expression": "TOTALYTD([TotalSales], DateDimension[Date])",
+            "formatString": "$#,##0.00"
+          },
+          {
+            "name": "Sales Growth",
+            "expression": "VAR PriorYearSales = CALCULATE([TotalSales], SAMEPERIODLASTYEAR(DateDimension[Date])) RETURN DIVIDE([TotalSales] - PriorYearSales, PriorYearSales)",
+            "formatString": "0.00%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "source": {
+              "type": "query",
+              "query": "SELECT OrderID, CustomerID, ProductID, OrderDate, Quantity, UnitPrice, Amount FROM dbo.Sales WHERE OrderDate >= '2020-01-01'",
+              "dataSource": "SqlServer_SalesDB"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Customers",
+        "description": "Customer master data",
+        "columns": [
+          {
+            "name": "CustomerID",
+            "dataType": "int64",
+            "sourceColumn": "CustomerID",
+            "isKey": true
+          },
+          {
+            "name": "CustomerName",
+            "dataType": "string",
+            "sourceColumn": "CustomerName"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "sourceColumn": "Region"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country"
+          },
+          {
+            "name": "Segment",
+            "dataType": "string",
+            "sourceColumn": "Segment"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Customer Count",
+            "expression": "COUNTROWS(Customers)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Active Customers",
+            "expression": "CALCULATE([Customer Count], FILTER(Customers, RELATED(Sales[Amount]) > 0))",
+            "formatString": "#,##0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM [dbo].[Customers]",
+              "dataSource": "SqlServer_SalesDB"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Products",
+        "description": "Product catalog",
+        "columns": [
+          {
+            "name": "ProductID",
+            "dataType": "int64",
+            "sourceColumn": "ProductID",
+            "isKey": true
+          },
+          {
+            "name": "ProductName",
+            "dataType": "string",
+            "sourceColumn": "ProductName"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category"
+          },
+          {
+            "name": "SubCategory",
+            "dataType": "string",
+            "sourceColumn": "SubCategory"
+          },
+          {
+            "name": "StandardCost",
+            "dataType": "decimal",
+            "sourceColumn": "StandardCost"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Product Count",
+            "expression": "COUNTROWS(Products)",
+            "formatString": "#,##0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Products",
+            "source": {
+              "type": "query",
+              "query": "SELECT * FROM [dbo].[Products]",
+              "dataSource": "SqlServer_SalesDB"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DateDimension",
+        "description": "Date dimension for time intelligence",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "isKey": true
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "expression": "YEAR([Date])"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "int64",
+            "expression": "QUARTER([Date])"
+          },
+          {
+            "name": "Month",
+            "dataType": "int64",
+            "expression": "MONTH([Date])"
+          },
+          {
+            "name": "MonthName",
+            "dataType": "string",
+            "expression": "FORMAT([Date], \"MMMM\")"
+          },
+          {
+            "name": "DayOfWeek",
+            "dataType": "int64",
+            "expression": "WEEKDAY([Date])"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DateDimension",
+            "source": {
+              "type": "calculated",
+              "expression": "CALENDAR(DATE(2020,1,1), DATE(2025,12,31))"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Customers",
+        "fromTable": "Sales",
+        "fromColumn": "CustomerID",
+        "toTable": "Customers",
+        "toColumn": "CustomerID",
+        "crossFilteringBehavior": "oneDirection",
+        "cardinality": "manyToOne"
+      },
+      {
+        "name": "Sales_Products",
+        "fromTable": "Sales",
+        "fromColumn": "ProductID",
+        "toTable": "Products",
+        "toColumn": "ProductID",
+        "crossFilteringBehavior": "oneDirection",
+        "cardinality": "manyToOne"
+      },
+      {
+        "name": "Sales_DateDimension",
+        "fromTable": "Sales",
+        "fromColumn": "OrderDate",
+        "toTable": "DateDimension",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection",
+        "cardinality": "manyToOne"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "name": "Sales Overview",
+      "pages": [
+        {
+          "name": "Executive Dashboard",
+          "displayName": "Executive Dashboard",
+          "visuals": [
+            {
+              "type": "card",
+              "name": "TotalSalesCard",
+              "title": "Total Sales",
+              "fields": [
+                {
+                  "measure": "Sales[TotalSales]"
+                }
+              ]
+            },
+            {
+              "type": "card",
+              "name": "SalesGrowthCard",
+              "title": "Sales Growth %",
+              "fields": [
+                {
+                  "measure": "Sales[Sales Growth]"
+                }
+              ]
+            },
+            {
+              "type": "barChart",
+              "name": "SalesByRegion",
+              "title": "Sales by Region",
+              "fields": [
+                {
+                  "column": "Customers[Region]",
+                  "axis": "x"
+                },
+                {
+                  "measure": "Sales[TotalSales]",
+                  "axis": "y"
+                }
+              ]
+            },
+            {
+              "type": "lineChart",
+              "name": "SalesTrend",
+              "title": "Sales Trend",
+              "fields": [
+                {
+                  "column": "DateDimension[MonthName]",
+                  "axis": "x"
+                },
+                {
+                  "measure": "Sales[TotalSales]",
+                  "axis": "y"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "name": "TopProducts",
+              "title": "Top 10 Products",
+              "fields": [
+                {
+                  "column": "Products[ProductName]"
+                },
+                {
+                  "measure": "Sales[TotalSales]"
+                },
+                {
+                  "measure": "Sales[TotalQuantity]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Customer Analysis",
+          "displayName": "Customer Analysis",
+          "visuals": [
+            {
+              "type": "card",
+              "name": "ActiveCustomersCard",
+              "title": "Active Customers",
+              "fields": [
+                {
+                  "measure": "Customers[Active Customers]"
+                }
+              ]
+            },
+            {
+              "type": "pieChart",
+              "name": "CustomersBySegment",
+              "title": "Customers by Segment",
+              "fields": [
+                {
+                  "column": "Customers[Segment]"
+                },
+                {
+                  "measure": "Customers[Customer Count]"
+                }
+              ]
+            },
+            {
+              "type": "matrix",
+              "name": "SalesByCustomerRegion",
+              "title": "Sales by Customer & Region",
+              "fields": [
+                {
+                  "column": "Customers[Region]",
+                  "axis": "rows"
+                },
+                {
+                  "column": "Customers[Segment]",
+                  "axis": "columns"
+                },
+                {
+                  "measure": "Sales[TotalSales]",
+                  "axis": "values"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

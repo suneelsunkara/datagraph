@@ -1,0 +1,277 @@
+{
+  "schema_name": "postgresql_healthcare_schema_550",
+  "database": "POSTGRESQL",
+  "domain": "healthcare",
+  "files": [
+    "postgresql-tables.sql",
+    "postgresql-views.sql",
+    "postgresql-functions.sql",
+    "postgresql-procedures.sql",
+    "postgresql-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "healthcare.patients",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.doctors",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.appointments",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.prescriptions",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.medical_records",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.insurance_claims",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.audit_log",
+      "type": "table",
+      "source_file": "postgresql-tables.sql"
+    },
+    {
+      "id": "healthcare.active_patients",
+      "type": "cte",
+      "source_file": "postgresql-views.sql",
+      "parent_object": "healthcare.patients_summary"
+    },
+    {
+      "id": "healthcare.recent_doctors",
+      "type": "cte",
+      "source_file": "postgresql-views.sql",
+      "parent_object": "healthcare.patients_summary"
+    },
+    {
+      "id": "healthcare.patients_summary",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "healthcare.hierarchy",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "healthcare.above_average_appointments",
+      "type": "view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "healthcare.doctors_stats",
+      "type": "materialized_view",
+      "source_file": "postgresql-views.sql"
+    },
+    {
+      "id": "healthcare.get_above_average_count",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "healthcare.get_rank",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "healthcare.get_active_total",
+      "type": "function",
+      "source_file": "postgresql-functions.sql"
+    },
+    {
+      "id": "healthcare.update_patients_batch",
+      "type": "procedure",
+      "source_file": "postgresql-procedures.sql"
+    },
+    {
+      "id": "healthcare.process_and_log",
+      "type": "procedure",
+      "source_file": "postgresql-procedures.sql"
+    },
+    {
+      "id": "healthcare.audit_patients_changes",
+      "type": "function",
+      "source_file": "postgresql-triggers.sql",
+      "is_trigger_function": true
+    },
+    {
+      "id": "healthcare.update_doctors_on_patients_change",
+      "type": "function",
+      "source_file": "postgresql-triggers.sql",
+      "is_trigger_function": true
+    },
+    {
+      "id": "healthcare.patients_audit_trigger",
+      "type": "trigger",
+      "source_file": "postgresql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    },
+    {
+      "id": "healthcare.patients_cascade_update",
+      "type": "trigger",
+      "source_file": "postgresql-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "update"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "healthcare.doctors",
+      "to": "healthcare.patients",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.appointments",
+      "to": "healthcare.doctors",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.prescriptions",
+      "to": "healthcare.appointments",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.medical_records",
+      "to": "healthcare.prescriptions",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.insurance_claims",
+      "to": "healthcare.medical_records",
+      "type": "foreign_key"
+    },
+    {
+      "from": "healthcare.active_patients",
+      "to": "healthcare.patients",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "healthcare.recent_doctors",
+      "to": "healthcare.doctors",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "healthcare.patients_summary",
+      "to": "healthcare.active_patients",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "healthcare.patients_summary",
+      "to": "healthcare.recent_doctors",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "healthcare.hierarchy",
+      "to": "healthcare.patients",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "healthcare.above_average_appointments",
+      "to": "healthcare.appointments",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.doctors_stats",
+      "to": "healthcare.doctors",
+      "type": "mview_dependency"
+    },
+    {
+      "from": "healthcare.get_above_average_count",
+      "to": "healthcare.appointments",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.get_rank",
+      "to": "healthcare.appointments",
+      "type": "correlated_subquery"
+    },
+    {
+      "from": "healthcare.get_active_total",
+      "to": "healthcare.patients",
+      "type": "function_uses_cte"
+    },
+    {
+      "from": "healthcare.get_active_total",
+      "to": "healthcare.doctors",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "healthcare.update_patients_batch",
+      "to": "healthcare.patients",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "healthcare.process_and_log",
+      "to": "healthcare.get_above_average_count",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "healthcare.process_and_log",
+      "to": "healthcare.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "healthcare.patients_audit_trigger",
+      "to": "healthcare.patients",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "healthcare.patients_audit_trigger",
+      "to": "healthcare.audit_patients_changes",
+      "type": "trigger_executes_function"
+    },
+    {
+      "from": "healthcare.audit_patients_changes",
+      "to": "healthcare.audit_log",
+      "type": "function_dependency"
+    },
+    {
+      "from": "healthcare.patients_cascade_update",
+      "to": "healthcare.patients",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "healthcare.patients_cascade_update",
+      "to": "healthcare.update_doctors_on_patients_change",
+      "type": "trigger_executes_function"
+    },
+    {
+      "from": "healthcare.update_doctors_on_patients_change",
+      "to": "healthcare.doctors",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": true,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 7,
+    "total_edge_types": 13
+  }
+}

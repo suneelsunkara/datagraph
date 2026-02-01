@@ -1,0 +1,173 @@
+# Databricks Apps Configuration
+# Unified deployment: API + Frontend
+# 
+# To deploy as separate app, update APP_NAME below:
+#   - Production: datagraph
+#   - Development: datagraph-v2 or datagraph-hierarchical
+
+# Command to start the unified app (dual server: Next.js + FastAPI)
+command:
+  - sh
+  - -c
+  - |
+    set -e
+    echo "🚀 Starting DataGraph AI"
+    
+    # Install frontend dependencies
+    cd /app/python/source_code/frontend
+    npm install
+    
+    # Start FastAPI in background on port 8001 (internal)
+    cd /app/python/source_code
+    python -m uvicorn api.main:app --host 0.0.0.0 --port 8001 --workers 4 --timeout-keep-alive 1800 &
+    API_PID=$!
+    
+    # Start Next.js on port 8000 (exposed to Databricks Apps)
+    # Use dev mode to avoid pre-rendering issues with useSearchParams
+    cd /app/python/source_code/frontend
+    PORT=8000 npm run dev &
+    FRONTEND_PID=$!
+    
+    # Wait for both
+    wait $API_PID $FRONTEND_PID
+
+# ============================================================================
+# App Resources (Lakebase Database Access)
+# ============================================================================
+# When you add a Lakebase database resource, Databricks automatically:
+# 1. Creates a PostgreSQL role named after the app's service principal
+# 2. Grants CONNECT and CREATE on the selected database
+# 3. Injects environment variables (PGHOST, PGDATABASE, etc.) for the first database
+resources:
+  database:
+    - instance_name: lakebase-instance-name
+      database_name: databricks_postgres
+      permission: CAN_CONNECT_AND_CREATE
+
+# Environment variables for production
+env:
+  # Databricks App Name (used by deploy scripts)
+  # Change this to deploy a separate app instance
+  - name: APP_NAME
+    value: "datagraph"
+  
+  # Node environment
+  - name: NODE_ENV
+    value: production
+  - name: PRODUCTION_API_URL
+    value: ""  # Empty = use current domain
+  
+  # Frontend API configuration
+  # In Databricks Apps this repo runs:
+  # - Next.js (exposed) on :8000
+  # - FastAPI (internal) on :8001
+  # Next.js rewrites `/api/*` to the internal FastAPI port.
+  - name: NEXT_PUBLIC_API_URL
+    value: ""  # Empty = use relative URLs (proxied)
+  
+  # Next.js proxy target for `/api/*` (server-side only).
+  # This makes the deployment deterministic even if env-detection changes.
+  - name: API_PROXY_TARGET
+    value: "http://127.0.0.1:8001"
+  
+  # Backend configuration
+  - name: UVICORN_WORKERS
+    value: "4"
+  
+  # Databricks workspace
+  - name: PRODUCTION_DATABRICKS_WORKSPACE
+    value: "https://workspace-url.cloud.databricks.com"
+  
+  # Databricks authentication
+  - name: DATABRICKS_HOST
+    value: "https://workspace-url.cloud.databricks.com"
+  
+  # SQL Warehouse HTTP Path (for Unity Catalog queries)
+  - name: DATABRICKS_SQL_HTTP_PATH
+    value: "sql-warehouse-http-path"
+  
+  # Note: DATABRICKS_TOKEN should be automatically available in Databricks Apps environment
+  # If not, it needs to be set manually or via Databricks Secrets API
+  
+  # ============================================================================
+  # Unity Catalog Configuration (Portable - change these for different workspaces)
+  # ============================================================================
+  - name: UC_CATALOG
+    value: "catalog_name"
+  
+  - name: UC_SCHEMA
+    value: "schema_name"
+  
+  - name: UC_VOLUME
+    value: "volume_name"
+  
+  # ============================================================================
+  # Volume Subpaths (within the Volume)
+  # NOTE: Model endpoints are now dynamically fetched from workspace
+  # via /api/databricks/serving-endpoints
+  # ============================================================================
+  
+  # Training data paths (for model fine-tuning)
+  - name: TRAINING_DATA_PATH_SQL
+    value: "training/sql_sources"
+  
+  - name: TRAINING_DATA_PATH_NON_SQL
+    value: "training/non_sql_sources"
+  
+  # Training results paths (ground truth metrics, evaluation results)
+  - name: TRAINING_RESULTS_PATH_SQL
+    value: "results/sql_sources"
+  
+  - name: TRAINING_RESULTS_PATH_NON_SQL
+    value: "results/non_sql_sources"
+  
+  # Extraction paths (processed extraction outputs)
+  - name: EXTRACTION_PATH_SQL
+    value: "extracts/sql_sources"
+  
+  - name: EXTRACTION_PATH_NON_SQL
+    value: "extracts/non_sql_sources"
+  
+  - name: EXTRACTION_PATH_IMAGE
+    value: "extracts/image_sources"
+  
+  # Input paths for uploaded files (persistent storage in Volume)
+  - name: INPUT_PATH_SQL
+    value: "inputs/sql_sources"
+  
+  - name: INPUT_PATH_NON_SQL
+    value: "inputs/non_sql_sources"
+  
+  - name: INPUT_PATH_IMAGE
+    value: "inputs/image_sources"
+  
+  # Databricks workspace URL for Jobs API
+  - name: DATABRICKS_WORKSPACE_URL
+    value: "https://workspace-url.cloud.databricks.com"
+  
+  # ============================================================================
+  # Lakebase Configuration (Managed PostgreSQL for Hierarchical Metadata)
+  # Instance: datagraph-metadata-db
+  # ============================================================================
+  - name: LAKEBASE_INSTANCE
+    value: "lakebase-instance-name"
+  
+  - name: LAKEBASE_CATALOG
+    value: "lakebase_catalog_name"
+  
+  - name: LAKEBASE_SCHEMA
+    value: "lakebase_schema_name"
+  
+  # Lakebase connection details (auto-configured by Databricks)
+  # Connection uses Databricks SDK + psycopg2 (PostgreSQL protocol)
+  # Instance DNS endpoint is retrieved dynamically via SDK
+  
+  # Note: Authentication uses Databricks SDK (automatic in Databricks Apps)
+  # No need for LAKEBASE_HOST - SDK gets it from instance metadata
+  
+  # ============================================================================
+  # Admin Users (comma-separated list of admin email addresses)
+  # ============================================================================
+  - name: ADMIN_USERS
+    value: "databricks.user@databricks.com"
+

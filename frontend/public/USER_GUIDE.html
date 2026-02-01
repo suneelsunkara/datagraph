@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataGraph AI - User Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #1d1d1f;
+            line-height: 1.6;
+        }
+
+        /* PAGE SYSTEM */
+        .page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            page-break-after: always;
+        }
+        
+        .cover-page {
+            min-height: auto;
+            padding: 60px 20px;
+        }
+        
+        .arch-page {
+            min-height: auto;
+            padding: 40px 20px;
+        }
+
+        .page-content {
+            max-width: 1540px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* COVER PAGE */
+        .cover-page {
+            background: white;
+            color: #1d1d1f;
+            text-align: center;
+        }
+        
+        .cover-page .page-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 16px;
+            display: inline-block;
+            min-width: 500px;
+        }
+
+        .cover-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .cover-subtitle {
+            font-size: 1.05rem;
+            opacity: 0.95;
+            margin-bottom: 0;
+            font-weight: 400;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 16px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .cover-description {
+            max-width: 550px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+
+        /* ARCHITECTURE PAGE */
+        .arch-page {
+            background: white;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+            color: #6e6e73;
+        }
+
+        /* ARCHITECTURE DIAGRAM */
+        .arch-container {
+            background: linear-gradient(to bottom, #f8f9fa, white);
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .arch-layer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .arch-box {
+            background: white;
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 160px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+        }
+
+        .arch-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .arch-box-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .arch-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .arch-box-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .arch-box-desc {
+            font-size: 12px;
+            color: #6e6e73;
+            line-height: 1.5;
+        }
+
+        .arch-arrow {
+            text-align: center;
+            font-size: 24px;
+            color: #667eea;
+            margin: 8px 0;
+        }
+
+        .arch-label {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            margin-top: 8px;
+        }
+
+        /* COLORS */
+        .color-blue { border-color: #007AFF; }
+        .color-blue .arch-box-title { color: #007AFF; }
+
+        .color-green { border-color: #34C759; }
+        .color-green .arch-box-title { color: #34C759; }
+
+        .color-purple { border-color: #AF52DE; }
+        .color-purple .arch-box-title { color: #AF52DE; }
+
+        .color-orange { border-color: #FF9500; }
+        .color-orange .arch-box-title { color: #FF9500; }
+
+        /* WORKFLOW PAGE */
+        .workflow-page {
+            background: white;
+            min-height: auto;
+            padding: 30px 20px;
+        }
+
+        .workflow-container {
+            background: linear-gradient(to bottom, #f8f9fa, white);
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .workflow-step {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            text-align: center;
+            position: relative;
+            border: 2px solid #e8e8ed;
+            transition: all 0.2s;
+        }
+
+        .workflow-step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -28px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 28px;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .step-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 13px;
+            color: #6e6e73;
+            line-height: 1.4;
+        }
+
+        .step-actions {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e8e8ed;
+        }
+
+        .step-action-item {
+            font-size: 12px;
+            color: #6e6e73;
+            text-align: left;
+            padding: 4px 0;
+        }
+
+        .step-action-item::before {
+            content: '✓';
+            color: #34C759;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        /* DETAILED WORKFLOW */
+        .workflow-detail {
+            margin-top: 40px;
+        }
+
+        .workflow-detail-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .workflow-detail-compact {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .workflow-compact-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .workflow-compact-row:last-child {
+            border-bottom: none;
+        }
+
+        .workflow-compact-num {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .workflow-compact-content {
+            flex: 1;
+            font-size: 14px;
+            color: #1d1d1f;
+            line-height: 1.6;
+        }
+
+        .workflow-compact-content strong {
+            color: #667eea;
+        }
+
+        /* DETAILED WORKFLOW DIAGRAM */
+        .possibility-diagram {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 10px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .poss-level {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 110px;
+            max-width: 150px;
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        /* Section 7 - Extra spacing to avoid overlap */
+        .poss-level-7 {
+            margin-left: 25px;
+        }
+
+        .poss-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .poss-num {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border: 2px solid #64748b;
+            color: #64748b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .poss-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .poss-box-large {
+            background: white;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .poss-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .poss-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .poss-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .poss-grid-tall {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .poss-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .poss-box {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .poss-box:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .poss-icon-sm {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .poss-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            line-height: 1.3;
+        }
+
+        .poss-source {
+            background: white;
+            border: 2px solid #cbd5e0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: left;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .databricks-highlighted {
+            background: #eff6ff !important;
+            border: 2px solid #3b82f6 !important;
+        }
+
+        .databricks-highlighted .source-label {
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .databricks-highlighted .source-hint {
+            color: #3b82f6;
+        }
+
+        .green-highlighted {
+            background: #f0fdf4 !important;
+            border: 2px solid #22c55e !important;
+        }
+
+        .green-highlighted .source-label {
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .green-highlighted .source-hint {
+            color: #16a34a;
+        }
+
+        .green-highlighted-result {
+            background: #f0fdf4 !important;
+            border: 2px solid #22c55e !important;
+        }
+
+        .green-highlighted-result .result-title {
+            color: #166534;
+        }
+
+        .green-highlighted-result .result-desc {
+            color: #16a34a;
+        }
+
+        .green-highlighted-visual .graph-visual-small {
+            background: #f0fdf4 !important;
+            border: 2px solid #22c55e !important;
+        }
+
+        .green-highlighted-visual .visual-label {
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .green-highlighted-visual .node-title {
+            color: #166534;
+        }
+
+        .green-highlighted-visual .node-type {
+            color: #16a34a;
+        }
+
+        .poss-source:hover {
+            border-color: #94a3b8;
+        }
+
+
+        .source-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .poss-source > div:not(.source-icon) {
+            flex: 1;
+        }
+
+        .source-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+
+        .source-hint {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .poss-note {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .poss-arrow {
+            font-size: 20px;
+            color: #94a3b8;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            padding: 0 2px;
+        }
+
+        .poss-result-box {
+            background: white;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            padding: 12px 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            min-width: 110px;
+            max-width: 130px;
+        }
+
+        .result-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .result-title {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #1e293b;
+            word-wrap: break-word;
+            line-height: 1.3;
+        }
+
+        .result-desc {
+            font-size: 9px;
+            color: #64748b;
+            line-height: 1.4;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+
+
+        /* GRAPH VISUALIZATION */
+        .poss-graph-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Merged Visual Box - Full Width */
+        .merged-visual-box {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 6px;
+            padding: 8px 10px;
+            width: 100%;
+            min-width: 240px;
+            max-width: 240px;
+            margin-bottom: 12px;
+        }
+
+        .merged-visual-header {
+            font-size: 8px;
+            font-weight: 600;
+            color: #166534;
+            text-align: center;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .merged-visual-grid {
+            display: grid;
+            grid-template-rows: repeat(2, auto);
+            gap: 8px;
+            padding: 4px 6px;
+        }
+
+        .graph-visual-horizontal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .graph-line-horiz {
+            font-size: 10px;
+            color: #16a34a;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .green-highlighted-merged {
+            background: #f0fdf4 !important;
+            border: 2px solid #22c55e !important;
+        }
+
+        .green-highlighted-merged .graph-node {
+            background: white;
+            border: 1px solid #22c55e;
+        }
+
+        .green-highlighted-merged .node-title {
+            color: #166534;
+        }
+
+        .green-highlighted-merged .node-type {
+            color: #16a34a;
+        }
+
+        .visual-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .visual-label {
+            font-size: 8px;
+            color: #64748b;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .graph-visual-small {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .graph-node-compact {
+            background: #f8fafc;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            padding: 6px 8px;
+            text-align: center;
+            font-size: 9px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.4;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+
+        .object-types-section {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        /* Stacked ERD Content */
+        .erd-content-stacked {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+        }
+
+        .object-types-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            width: 100%;
+        }
+
+
+        /* Catalog Hierarchy */
+        .catalog-hierarchy {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .catalog-item {
+            background: #e0f2fe;
+            border: 1px solid #3b82f6;
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 9px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .hierarchy-arrow {
+            font-size: 14px;
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        /* ERD Diagram */
+        .graph-visual {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 60px;
+        }
+
+        .graph-node {
+            background: #f8fafc;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            padding: 4px 6px;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .node-title {
+            font-size: 9px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .node-type {
+            font-size: 7.5px;
+            color: #64748b;
+        }
+
+        .graph-line {
+            font-size: 9px;
+            color: #94a3b8;
+            font-family: monospace;
+            text-align: left;
+            line-height: 1;
+            padding-left: 3px;
+        }
+
+        .graph-label {
+            font-size: 8px;
+            color: #64748b;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* ERD Diagram Box - Full Width */
+        .erd-diagram-box-full {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            padding: 8px 10px;
+            width: 100%;
+            min-width: 240px;
+            max-width: 240px;
+            margin-top: 12px;
+        }
+
+        /* ERD Diagram Box (legacy) */
+        .erd-diagram-box {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            padding: 8px;
+        }
+
+        .erd-header {
+            font-size: 8px;
+            font-weight: 600;
+            color: #1e40af;
+            text-align: center;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+
+        /* CONTENT PAGES */
+        .content-page {
+            background: white;
+        }
+
+        .content-section {
+            margin-bottom: 48px;
+        }
+
+        .content-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 12px;
+        }
+
+        .content-section h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        .content-section p {
+            color: #6e6e73;
+            margin-bottom: 16px;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .content-section ul, .content-section ol {
+            margin-left: 24px;
+            margin-bottom: 20px;
+        }
+
+        .content-section li {
+            padding: 6px 0;
+            color: #1d1d1f;
+            font-size: 15px;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #007AFF;
+            padding: 20px 24px;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            color: #007AFF;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #1d1d1f;
+            margin-bottom: 0;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #FF9500;
+            padding: 20px 24px;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .warning-box-title {
+            font-weight: 700;
+            color: #FF9500;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .warning-box p {
+            color: #1d1d1f;
+            margin-bottom: 0;
+        }
+
+        .code-box {
+            background: #1d1d1f;
+            color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border: 2px solid #e8e8ed;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.1);
+        }
+
+        .feature-card h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #6e6e73;
+            margin-bottom: 0;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .page {
+                page-break-after: always;
+            }
+
+            .arch-box:hover,
+            .workflow-step:hover,
+            .feature-card:hover {
+                transform: none;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .workflow-steps {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .workflow-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .workflow-step::after {
+                display: none;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cover-title {
+                font-size: 2rem;
+            }
+
+            .cover-subtitle {
+                font-size: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .workflow-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .arch-layer {
+                flex-direction: column;
+            }
+
+            .possibility-diagram {
+                flex-direction: column;
+                gap: 12px;
+                overflow-x: visible;
+            }
+
+            .poss-arrow {
+                transform: rotate(90deg);
+                margin-top: 0;
+                padding-top: 0;
+            }
+
+            .poss-grid, .poss-grid-tall {
+                grid-template-columns: 1fr;
+            }
+
+            .poss-level {
+                min-width: 100%;
+            }
+
+            .erd-content-stacked {
+                gap: 10px;
+            }
+
+            .merged-visual-box {
+                min-width: 100%;
+            }
+
+            .graph-visual-horizontal {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .graph-line-horiz {
+                transform: rotate(90deg);
+            }
+
+            .object-types-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================== -->
+    <!-- PAGE 1: COVER PAGE -->
+    <!-- ============================================== -->
+    <div class="page cover-page">
+        <div class="page-content">
+            <div class="version-badge">V2</div>
+            <h1 class="cover-title">DataGraph AI</h1>
+            <h2 class="cover-subtitle">User Guide</h2>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 2: SYSTEM ARCHITECTURE -->
+    <!-- ============================================== -->
+    <div id="system-architecture" class="page arch-page">
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">System Architecture</h1>
+            </div>
+
+            <div class="arch-container">
+                <!-- PRESENTATION LAYER -->
+                <div class="arch-label">Presentation Layer</div>
+                <div class="arch-layer">
+                    <div class="arch-box color-blue" style="width: 380px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">⚛️</span>
+                            <span class="arch-box-title">Next.js 16 Frontend</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            React UI with hierarchical navigation (Customer → BU → Use Case)
+                        </div>
+                    </div>
+                    <div class="arch-box color-blue" style="width: 380px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🚀</span>
+                            <span class="arch-box-title">FastAPI Backend</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            REST APIs + SSE streaming + background extraction tasks
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">↓</div>
+
+                <!-- EXTRACTION ENGINES -->
+                <div class="arch-label">Extraction Engines (AI-Powered)</div>
+                <div class="arch-layer">
+                    <div class="arch-box color-green" style="width: 180px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🗃️</span>
+                            <span class="arch-box-title">SQL Extractor</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            DDL, views, procedures, functions
+                        </div>
+                    </div>
+                    <div class="arch-box color-green" style="width: 180px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🔗</span>
+                            <span class="arch-box-title">Databricks Catalog</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Unity Catalog live extraction
+                        </div>
+                    </div>
+                    <div class="arch-box color-green" style="width: 180px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">📊</span>
+                            <span class="arch-box-title">Power BI</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            .pbix file parsing
+                        </div>
+                    </div>
+                    <div class="arch-box color-green" style="width: 180px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">📷</span>
+                            <span class="arch-box-title">Vision AI</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Diagram image extraction
+                        </div>
+                    </div>
+                    <div class="arch-box color-green" style="width: 180px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🔄</span>
+                            <span class="arch-box-title">Merge Engine</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Combine multiple sources
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">↓</div>
+
+                <!-- AI MODELS -->
+                <div class="arch-label">AI Inference Layer</div>
+                <div class="arch-layer">
+                    <div class="arch-box color-orange" style="width: 360px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🤖</span>
+                            <span class="arch-box-title">Foundation Models</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Databricks serving endpoints (OpenAI, Anthropic, Meta, Google)
+                        </div>
+                    </div>
+                    <div class="arch-box color-orange" style="width: 360px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">👁️</span>
+                            <span class="arch-box-title">Vision Models</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Claude Vision AI for diagram extraction
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">↓</div>
+
+                <!-- STORAGE -->
+                <div class="arch-label">Persistent Storage</div>
+                <div class="arch-layer">
+                    <div class="arch-box color-purple" style="width: 360px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">🗄️</span>
+                            <span class="arch-box-title">Lakebase (PostgreSQL)</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Hierarchy metadata & extraction records
+                        </div>
+                    </div>
+                    <div class="arch-box color-purple" style="width: 360px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">📁</span>
+                            <span class="arch-box-title">Unity Catalog Volumes</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            Graph data files (nodes, edges, metadata JSON)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">↓</div>
+
+                <!-- OUTPUT -->
+                <div class="arch-label">Visualization & Export</div>
+                <div class="arch-layer">
+                    <div class="arch-box color-blue" style="width: 240px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">📐</span>
+                            <span class="arch-box-title">Interactive Graph</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            ERD & network visualizations
+                        </div>
+                    </div>
+                    <div class="arch-box color-blue" style="width: 240px;">
+                        <div class="arch-box-header">
+                            <span class="arch-icon">📤</span>
+                            <span class="arch-box-title">Export</span>
+                        </div>
+                        <div class="arch-box-desc">
+                            JSON download
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 3: USER WORKFLOW -->
+    <!-- ============================================== -->
+    <div id="detailed-workflow" class="page workflow-page">
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">User Workflow</h1>
+                <p class="page-subtitle" style="font-size: 0.9rem; color: #667eea;">
+                    <strong>Note:</strong> Each use case can have multiple extractions. Merge different source types within the same use case if needed.
+                </p>
+            </div>
+
+            <div class="workflow-container">
+                <!-- 5 MAIN STEPS -->
+                <div class="workflow-steps">
+                    <!-- STEP 1 -->
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Setup Structure</div>
+                        <div class="step-desc">Create organizational hierarchy</div>
+                        <div class="step-actions">
+                            <div class="step-action-item">Create Customer</div>
+                            <div class="step-action-item">Add Business Unit</div>
+                            <div class="step-action-item">Create Use Case</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Upload or Connect</div>
+                        <div class="step-desc">Provide your data sources</div>
+                        <div class="step-actions">
+                            <div class="step-action-item">Upload SQL files</div>
+                            <div class="step-action-item">Connect Databricks</div>
+                            <div class="step-action-item">Upload Power BI</div>
+                            <div class="step-action-item">Upload diagrams</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3 -->
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Extract Dependencies</div>
+                        <div class="step-desc">AI processes your sources (multiple extractions per use case)</div>
+                        <div class="step-actions">
+                            <div class="step-action-item">Select AI model</div>
+                            <div class="step-action-item">Start extraction</div>
+                            <div class="step-action-item">Monitor progress</div>
+                            <div class="step-action-item">Repeat for more data</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4 -->
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-title">View & Export</div>
+                        <div class="step-desc">Explore your data model</div>
+                        <div class="step-actions">
+                            <div class="step-action-item">View ERD diagram</div>
+                            <div class="step-action-item">Explore graph</div>
+                            <div class="step-action-item">Download JSON</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 5 -->
+                    <div class="workflow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-title">Merge (Optional)</div>
+                        <div class="step-desc">Combine extractions within use case</div>
+                        <div class="step-actions">
+                            <div class="step-action-item">Select 2 extractions</div>
+                            <div class="step-action-item">Verify different types</div>
+                            <div class="step-action-item">Create merged result</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETAILED WORKFLOW -->
+                <div class="workflow-detail">
+                    <h2 class="workflow-detail-title">Detailed Workflow</h2>
+                    <p style="text-align: center; color: #64748b; font-size: 13px; margin-bottom: 20px; font-weight: 500;">
+                        Unlimited scalability: Multiple customers, business units, use cases • Extract from any source • Merge different extractions
+                    </p>
+                    
+                    <div class="possibility-diagram">
+                        <!-- STEP 1: CUSTOMER -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">1</span>
+                                <span class="poss-title">CUSTOMER</span>
+                            </div>
+                            <div class="poss-box-large">
+                                <div class="poss-icon">🏢</div>
+                                <div class="poss-name">Acme Corp</div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 2: BUSINESS UNITS -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">2</span>
+                                <span class="poss-title">BUSINESS UNITS</span>
+                            </div>
+                            <div class="poss-stack">
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🏛️</div>
+                                    <div class="poss-label">Finance</div>
+                                </div>
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🏛️</div>
+                                    <div class="poss-label">Sales</div>
+                                </div>
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🏛️</div>
+                                    <div class="poss-label">Marketing</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 3: USE CASES -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">3</span>
+                                <span class="poss-title">USE CASES</span>
+                            </div>
+                            <div class="poss-stack">
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🎯</div>
+                                    <div class="poss-label">Salesforce to Oracle Migration</div>
+                                </div>
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🎯</div>
+                                    <div class="poss-label">Customer 360 Data Lake</div>
+                                </div>
+                                <div class="poss-box">
+                                    <div class="poss-icon-sm">🎯</div>
+                                    <div class="poss-label">Real-time BI Analytics</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 4: EXTRACTION SOURCES -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">4</span>
+                                <span class="poss-title">DATA SOURCES</span>
+                            </div>
+                            <div class="poss-stack">
+                                <div class="poss-source green-highlighted">
+                                    <div class="source-icon">🗃️</div>
+                                    <div>
+                                        <div class="source-label">SQL DDL</div>
+                                        <div class="source-hint">Oracle, MySQL, Postgres</div>
+                                    </div>
+                                </div>
+                                <div class="poss-source green-highlighted">
+                                    <div class="source-icon">📊</div>
+                                    <div>
+                                        <div class="source-label">Power BI</div>
+                                        <div class="source-hint">.pbix Reports</div>
+                                    </div>
+                                </div>
+                                <div class="poss-source green-highlighted">
+                                    <div class="source-icon">📷</div>
+                                    <div>
+                                        <div class="source-label">Diagrams</div>
+                                        <div class="source-hint">ERDs, Screenshots</div>
+                                    </div>
+                                </div>
+                                <div class="poss-source databricks-highlighted">
+                                    <div class="source-icon">🔗</div>
+                                    <div>
+                                        <div class="source-label">Databricks</div>
+                                        <div class="source-hint">Unity Catalog Live</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 5: EXTRACTIONS -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">5</span>
+                                <span class="poss-title">EXTRACTIONS</span>
+                            </div>
+                            <div class="poss-result-box green-highlighted-result">
+                                <div class="result-icon">⚡</div>
+                                <div class="result-title">Extractions</div>
+                                <div class="result-desc">Using Foundation Models (Claude, Meta, etc.)</div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 6: EXTRACT & VISUALIZE -->
+                        <div class="poss-level">
+                            <div class="poss-header">
+                                <span class="poss-num">6</span>
+                                <span class="poss-title">EXTRACT & VISUALIZE</span>
+                            </div>
+                            <!-- Merged Dependencies & Relationships Box -->
+                            <div class="merged-visual-box green-highlighted-merged">
+                                <div class="merged-visual-header">OBJECT DEPENDENCIES & RELATIONSHIPS</div>
+                                <div class="merged-visual-grid">
+                                    <!-- Row 1 -->
+                                    <div class="graph-visual-horizontal">
+                                        <div class="graph-node">
+                                            <div class="node-title">Customers</div>
+                                            <div class="node-type">Table</div>
+                                        </div>
+                                        <div class="graph-line-horiz">→ FK</div>
+                                        <div class="graph-node">
+                                            <div class="node-title">Orders</div>
+                                            <div class="node-type">Table</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Row 2 -->
+                                    <div class="graph-visual-horizontal">
+                                        <div class="graph-node">
+                                            <div class="node-title">OrderItems</div>
+                                            <div class="node-type">View</div>
+                                        </div>
+                                        <div class="graph-line-horiz">→ FK</div>
+                                        <div class="graph-node">
+                                            <div class="node-title">Products</div>
+                                            <div class="node-type">Table</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- ERD DIAGRAM - Full Width Below -->
+                            <div class="erd-diagram-box-full">
+                                <div class="erd-header">DATABRICKS ERD DIAGRAM</div>
+                                <div class="erd-content-stacked">
+                                    <div class="catalog-hierarchy">
+                                        <div class="catalog-item">Catalog</div>
+                                        <div class="hierarchy-arrow">→</div>
+                                        <div class="catalog-item">Schema</div>
+                                        <div class="hierarchy-arrow">→</div>
+                                        <div class="catalog-item">Objects</div>
+                                    </div>
+                                    <div class="object-types-grid">
+                                        <div class="graph-node-compact">Tables</div>
+                                        <div class="graph-node-compact">Views</div>
+                                        <div class="graph-node-compact">Functions</div>
+                                        <div class="graph-node-compact">Volumes</div>
+                                        <div class="graph-node-compact">Models</div>
+                                        <div class="graph-node-compact">Procedures</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="poss-arrow">→</div>
+
+                        <!-- STEP 7: MIGRATION ASSESSMENT -->
+                        <div class="poss-level poss-level-7">
+                            <div class="poss-header">
+                                <span class="poss-num">7</span>
+                                <span class="poss-title">ASSESSMENT</span>
+                            </div>
+                            <div class="poss-result-box green-highlighted-result">
+                                <div class="result-icon">📋</div>
+                                <div class="result-title">Migration Assessment Timeline</div>
+                                <div class="result-desc">Dependency order & assessment</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 4: GETTING STARTED -->
+    <!-- ============================================== -->
+    <div id="getting-started" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Getting Started</h2>
+                
+                <h3>Accessing DataGraph AI</h3>
+                <p>
+                    DataGraph AI is deployed as a Databricks App. Authentication is handled automatically via Databricks OAuth. 
+                    When you open the application, you will be redirected to the dashboard if already authenticated, or prompted 
+                    to log in via your Databricks workspace credentials.
+                </p>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 Note</div>
+                    <p>
+                        User management is handled by your Databricks workspace. Contact your workspace administrator 
+                        if you need access to the application.
+                    </p>
+                </div>
+
+                <h3>Dashboard Overview</h3>
+                <p>
+                    The dashboard is your starting point and displays:
+                </p>
+                <ul>
+                    <li><strong>Customer Cards:</strong> All customers you have access to with business unit and use case counts</li>
+                    <li><strong>Quick Actions:</strong> Buttons to create new customers or view extraction history</li>
+                    <li><strong>Workflow Guide:</strong> Step-by-step instructions for each source type</li>
+                </ul>
+
+                <h3>Sidebar Navigation</h3>
+                <p>
+                    The left sidebar provides hierarchical navigation:
+                </p>
+                <ul>
+                    <li><strong>Dashboard:</strong> Return to the main page</li>
+                    <li><strong>Customers:</strong> Expandable tree showing Business Units and Use Cases</li>
+                    <li><strong>History:</strong> View all extractions across the organization</li>
+                    <li><strong>Settings:</strong> Configure application preferences</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Tip</div>
+                    <p>
+                        Click on any use case in the sidebar to see its details, including all extractions, 
+                        and quick links to upload, extract, and visualize.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 5: HIERARCHICAL ORGANIZATION -->
+    <!-- ============================================== -->
+    <div id="hierarchical-organization" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Hierarchical Organization</h2>
+                
+                <h3>Customer → Business Unit → Use Case Structure</h3>
+                <p>
+                    DataGraph AI uses a three-level hierarchy to organize your data model projects:
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>🏢 Customer</h4>
+                        <p>
+                            Represents your organization or client. Each customer can have multiple business units.
+                            Required fields: Customer Name. Optional: Industry, Region, Description.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🏛️ Business Unit</h4>
+                        <p>
+                            Represents a department or team within a customer. Each business unit can have multiple use cases.
+                            Required fields: BU Name. Optional: Description.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🎯 Use Case</h4>
+                        <p>
+                            Represents a specific data model project. Each use case is linked to one source type and can have multiple extractions.
+                            Required fields: Use Case Name, Source Type. Optional: Description, Tags.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>📊 Extraction</h4>
+                        <p>
+                            Represents a single extraction run within a use case. Multiple extractions can exist per use case 
+                            and can be merged if they are from different source types.
+                        </p>
+                    </div>
+                </div>
+
+                <h3>Creating a Customer</h3>
+                <ol>
+                    <li>Click "Start Here" or "New Customer" on the dashboard</li>
+                    <li>Enter customer name (required)</li>
+                    <li>Optionally add industry, region, and description</li>
+                    <li>Click "Create Customer"</li>
+                    <li>System navigates to Business Unit creation</li>
+                </ol>
+
+                <h3>Creating a Business Unit</h3>
+                <ol>
+                    <li>After customer creation, you're automatically on the BU creation page</li>
+                    <li>Enter business unit name (required)</li>
+                    <li>Optionally add description</li>
+                    <li>Click "Create Business Unit"</li>
+                    <li>System navigates to Use Case creation</li>
+                </ol>
+
+                <h3>Creating a Use Case</h3>
+                <ol>
+                    <li>After business unit creation, you're automatically on the use case creation page</li>
+                    <li>Enter use case name (required)</li>
+                    <li>Select source type: <code>sql_sources</code>, <code>power_bi</code>, <code>image_sources</code>, or <code>databricks_sources</code></li>
+                    <li>Optionally add description and tags</li>
+                    <li>Click "Create Use Case"</li>
+                    <li>System navigates to the upload page for your selected source type</li>
+                </ol>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Important</div>
+                    <p>
+                        Source type cannot be changed after use case creation. However, you can create multiple use cases 
+                        within the same business unit for different source types, and merge their extractions if needed.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 6: UPLOADING SOURCES -->
+    <!-- ============================================== -->
+    <div id="uploading-sources" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Uploading or Connecting Sources</h2>
+                
+                <h3>SQL Files</h3>
+                <p>
+                    Upload SQL DDL files from any of the supported databases:
+                </p>
+                <ul>
+                    <li>Oracle</li>
+                    <li>PostgreSQL</li>
+                    <li>MySQL</li>
+                    <li>SQL Server</li>
+                    <li>Snowflake</li>
+                </ul>
+                
+                <p><strong>How to upload:</strong></p>
+                <ol>
+                    <li>Navigate to the upload page (automatic after use case creation)</li>
+                    <li>Drag and drop .sql or .ddl files into the upload area, or click to browse</li>
+                    <li>Multiple files are supported</li>
+                    <li>Click "Upload Files"</li>
+                    <li>System saves files to Unity Catalog Volumes and navigates to extraction page</li>
+                </ol>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 Supported SQL Patterns</div>
+                    <p>
+                        The extractor handles CTEs, recursive CTEs, subqueries, triggers, foreign keys, materialized views, 
+                        cross-schema dependencies, streams, and tasks. Files larger than 96KB are processed hierarchically.
+                    </p>
+                </div>
+
+                <h3>Databricks Unity Catalog (Live Connection)</h3>
+                <p>
+                    Connect directly to your Databricks Unity Catalog without uploading files:
+                </p>
+                
+                <p><strong>How to connect:</strong></p>
+                <ol>
+                    <li>Navigate to the upload page</li>
+                    <li>Enter Databricks host (e.g., <code>https://your-workspace.cloud.databricks.com</code>)</li>
+                    <li>Enter catalog name</li>
+                    <li>Enter schema name</li>
+                    <li>Enter SQL Warehouse HTTP path</li>
+                    <li>Click "Connect & Extract"</li>
+                    <li>System navigates to extraction page and begins processing</li>
+                </ol>
+
+                <p><strong>What gets extracted:</strong></p>
+                <ul>
+                    <li>Tables with columns, data types, and comments</li>
+                    <li>Views with definitions</li>
+                    <li>Functions with parameters</li>
+                    <li>Procedures (stored procedures) with parameters</li>
+                    <li>Volumes with storage locations</li>
+                    <li>ML Models (if permissions allow)</li>
+                    <li>Primary Key constraints</li>
+                    <li>Foreign Key constraints</li>
+                    <li>Table lineage from <code>system.access.table_lineage</code></li>
+                </ul>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Permissions Required</div>
+                    <p>
+                        Your service principal or user account needs <code>USE CATALOG</code>, <code>USE SCHEMA</code>, 
+                        and <code>SELECT</code> permissions on <code>system.information_schema</code> tables and 
+                        <code>system.access.table_lineage</code> for full extraction.
+                    </p>
+                </div>
+
+                <h3>Power BI Files</h3>
+                <p>
+                    Upload Power BI files to extract tables, measures, relationships, and DAX formulas:
+                </p>
+                
+                <p><strong>How to upload:</strong></p>
+                <ol>
+                    <li>Navigate to the upload page</li>
+                    <li>Drag and drop .pbix files or ReportLayout.json files</li>
+                    <li>If uploading .pbix, the system automatically extracts ReportLayout.json from the archive</li>
+                    <li>Click "Upload Files"</li>
+                    <li>System saves files and navigates to extraction page</li>
+                </ol>
+
+                <p><strong>What gets extracted:</strong></p>
+                <ul>
+                    <li>Tables and columns</li>
+                    <li>Measures with DAX formulas</li>
+                    <li>Calculated columns</li>
+                    <li>Relationships between tables</li>
+                    <li>Hierarchies</li>
+                </ul>
+
+                <h3>Diagram Images</h3>
+                <p>
+                    Upload ERD diagrams, database schemas, or Power BI screenshots for Vision AI analysis:
+                </p>
+                
+                <p><strong>Supported formats:</strong></p>
+                <ul>
+                    <li>.png</li>
+                    <li>.jpg / .jpeg</li>
+                    <li>.pdf</li>
+                </ul>
+                
+                <p><strong>How to upload:</strong></p>
+                <ol>
+                    <li>Navigate to the upload page</li>
+                    <li>Drag and drop image or PDF files</li>
+                    <li>Multiple files are supported</li>
+                    <li>Click "Upload Files"</li>
+                    <li>System saves files and navigates to extraction page</li>
+                </ol>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Best Practices for Diagrams</div>
+                    <p>
+                        For best results, ensure diagrams are clear, high-resolution, and contain visible table names, 
+                        column names, and relationship lines. Vision AI models (Claude 3.5 Sonnet Vision, GPT-4 Vision) 
+                        achieve 90-95% accuracy on well-formatted diagrams.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 7: EXTRACTION PROCESS -->
+    <!-- ============================================== -->
+    <div id="extraction-process" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Extraction Process</h2>
+                
+                <h3>Selecting an AI Model</h3>
+                <p>
+                    The extraction page displays available models from your Databricks workspace. Models are dynamically fetched 
+                    from your workspace's serving endpoints.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>How It Works</h4>
+                        <p>
+                            The system calls <code>/api/databricks/serving-endpoints</code> to fetch foundation models 
+                            deployed in your workspace. Only models that are in <code>READY</code> state are shown.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>For SQL & Power BI Sources</h4>
+                        <p>
+                            Shows text-based foundation models that are suitable for structured data extraction. 
+                            Models are filtered based on: proven track record, sufficient output capacity, or known large model status.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>For Diagram Images</h4>
+                        <p>
+                            Only shows models with vision capabilities. Vision support is detected by model name patterns: 
+                            Claude 3+, Claude 4, GPT-4o, GPT-4-vision, Gemini Pro Vision, Gemini 1.5.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>View Available Models</h4>
+                        <p>
+                            Navigate to <code>/available-models</code> page to see all foundation models and custom endpoints 
+                            in your workspace, including their invocation URLs, workload sizes, and current state.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Model Availability</div>
+                    <p>
+                        The models you see depend entirely on what's deployed in your Databricks workspace. 
+                        If no suitable models appear, you need to deploy foundation model serving endpoints via your workspace's ML/Serving section.
+                    </p>
+                </div>
+
+                <h3>Starting Extraction</h3>
+                <ol>
+                    <li>On the extraction page, select your preferred AI model</li>
+                    <li>Click "Start Extraction" button</li>
+                    <li>System begins processing and displays real-time status updates</li>
+                    <li>For large files (&gt;96KB), processing happens in the background</li>
+                    <li>Monitor progress via status messages</li>
+                </ol>
+
+                <h3>Extraction Status</h3>
+                <p>
+                    The system tracks extraction through four states:
+                </p>
+                <ul>
+                    <li><strong>uploading:</strong> Files are being uploaded to Unity Catalog Volumes</li>
+                    <li><strong>processing:</strong> AI model is extracting nodes and edges</li>
+                    <li><strong>completed:</strong> Extraction finished successfully, results are available</li>
+                    <li><strong>failed:</strong> Extraction encountered an error (see error message for details)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 Background Processing</div>
+                    <p>
+                        For large files or complex schemas, the extraction runs as a background task. You can navigate 
+                        away from the page and check back later via the History page or use case detail page. The system 
+                        polls for status updates every 3 seconds.
+                    </p>
+                </div>
+
+                <h3>What Gets Extracted</h3>
+                <p>
+                    The extraction process identifies:
+                </p>
+                <ul>
+                    <li><strong>Nodes:</strong> Tables, views, functions, procedures, volumes, models</li>
+                    <li><strong>Edges:</strong> Foreign key relationships, dependencies, lineage, references</li>
+                    <li><strong>Metadata:</strong> Column names, data types, comments, constraints</li>
+                    <li><strong>Confidence Score:</strong> AI-generated confidence percentage (0-100)</li>
+                </ul>
+
+                <h3>Storage and Metadata</h3>
+                <p>
+                    After extraction completes:
+                </p>
+                <ul>
+                    <li><strong>Result file:</strong> Saved to Unity Catalog Volumes at:<br>
+                        <code>/Volumes/.../customers/{customer_id}/{bu_id}/{usecase_id}/results/{filename}.json</code>
+                    </li>
+                    <li><strong>Metadata record:</strong> Saved to Lakebase (PostgreSQL) with:
+                        <ul>
+                            <li>Node count</li>
+                            <li>Edge count</li>
+                            <li>Confidence score</li>
+                            <li>Model name</li>
+                            <li>Processing time</li>
+                            <li>Source product (Oracle, Power BI, etc.)</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Tip</div>
+                    <p>
+                        After extraction completes, the system automatically redirects you to the ERD diagram view. 
+                        You can also navigate to Graph View, History, or Export from the sidebar or page links.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 8: VISUALIZATION -->
+    <!-- ============================================== -->
+    <div id="visualization" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Visualizing Results</h2>
+                
+                <h3>ERD Diagram View</h3>
+                <p>
+                    The Entity-Relationship Diagram (ERD) view displays your data model as a traditional database diagram:
+                </p>
+                
+                <p><strong>Features:</strong></p>
+                <ul>
+                    <li><strong>Table Nodes:</strong> Each table is displayed as a box with column list</li>
+                    <li><strong>Primary Keys:</strong> Marked with key icon (🔑) next to column name</li>
+                    <li><strong>Foreign Keys:</strong> Displayed as blue arrows between tables with "FK ({column_names})" labels</li>
+                    <li><strong>Relationships:</strong> Referenced tables connected with dashed teal lines</li>
+                    <li><strong>Lineage:</strong> Data lineage connections shown as purple dashed lines</li>
+                    <li><strong>Volumes:</strong> Storage volumes displayed as distinct nodes</li>
+                </ul>
+
+                <p><strong>Interactions:</strong></p>
+                <ul>
+                    <li>View nodes and relationships in ERD format</li>
+                    <li>Scroll to view all tables and connections</li>
+                </ul>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Graph View Status</div>
+                    <p>
+                        While a Graph View page (<code>/graph-view</code>) exists in the application, 
+                        the advanced graph visualization features (force-directed layout, hierarchical layout, 
+                        filtering, search) are not fully implemented. The ERD Diagram view is the primary 
+                        visualization method currently available.
+                    </p>
+                </div>
+
+                <h3>Summary Statistics</h3>
+                <p>
+                    Both ERD and Graph views display summary cards at the top:
+                </p>
+                <ul>
+                    <li><strong>Tables:</strong> Count of table nodes</li>
+                    <li><strong>Views:</strong> Count of view nodes</li>
+                    <li><strong>Functions:</strong> Count of function nodes</li>
+                    <li><strong>Procedures:</strong> Count of procedure nodes</li>
+                    <li><strong>Volumes:</strong> Count of volume nodes</li>
+                    <li><strong>Relationships:</strong> Total edge count</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Legend</div>
+                    <p>
+                        Each view includes a color-coded legend explaining node types and edge types. 
+                        Refer to the legend to understand the visual encoding of your data model.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 9: MERGING EXTRACTIONS -->
+    <!-- ============================================== -->
+    <div id="merging-extractions" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Merging Extractions</h2>
+                
+                <h3>Overview</h3>
+                <p>
+                    DataGraph AI allows you to merge multiple extractions within the same use case to create a unified data model 
+                    that combines information from different sources (e.g., SQL + Diagrams, Power BI + Images).
+                </p>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 Merge Scope</div>
+                    <p>
+                        Merging operates within a single use case only. You cannot merge extractions from different use cases. 
+                        This ensures that merged data models remain contextually relevant and properly organized.
+                    </p>
+                </div>
+
+                <h3>Merge Constraints (from Code)</h3>
+                <p>
+                    The system enforces the following constraints when merging:
+                </p>
+
+                <p><strong>Frontend Filter (merge-extractions/page.tsx line 96):</strong></p>
+                <ul>
+                    <li><code>status === "completed"</code> - Only completed extractions are shown in merge UI</li>
+                    <li><code>source_type !== "merged"</code> - Already-merged extractions are excluded from merge options</li>
+                </ul>
+
+                <p><strong>Frontend Validation (merge-extractions/page.tsx line 129):</strong></p>
+                <ul>
+                    <li><code>selected1.source_type !== selected2.source_type</code> - Cannot merge same source type</li>
+                </ul>
+
+                <p><strong>Backend Validation (api/main.py line 5367-5371):</strong></p>
+                <ul>
+                    <li>Both extractions must have same <code>usecase_id</code> (queries Lakebase to verify)</li>
+                    <li>Returns HTTP 400 error if use cases don't match</li>
+                </ul>
+
+                <p><strong>Authorization Check (api/main.py lines 5345, 5362):</strong></p>
+                <ul>
+                    <li>Both extractions must be created by the same user (HTTP 403 if ownership mismatch)</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 What This Means</div>
+                    <p>
+                        You can merge any two completed extractions from the same use case as long as they have different 
+                        source types. Examples: sql_sources + image_sources, sql_sources + power_bi, power_bi + databricks_sources, etc.
+                    </p>
+                </div>
+
+                <h3>How to Merge</h3>
+                <ol>
+                    <li>Navigate to the use case detail page or click "Merge Extractions" from the sidebar</li>
+                    <li>If navigating from use case detail, the URL will be: <code>/merge-extractions?usecase={usecase_id}</code></li>
+                    <li>System displays all completed extractions for the use case</li>
+                    <li>Select first extraction from the list (e.g., SQL extraction)</li>
+                    <li>Select second extraction from the list (e.g., Diagram extraction)</li>
+                    <li>System validates that they are different source types</li>
+                    <li>Click "Merge Extractions" button</li>
+                    <li>System processes the merge and creates a new extraction record</li>
+                    <li>Navigate to ERD or Graph view to see the unified model</li>
+                </ol>
+
+                <h3>Merge Process</h3>
+                <p>
+                    When you click "Merge Extractions", the system:
+                </p>
+                <ol>
+                    <li>Retrieves both extraction result files from Unity Catalog Volumes</li>
+                    <li>Combines nodes from both sources, deduplicating by node name</li>
+                    <li>Combines edges from both sources, deduplicating by source→target→type</li>
+                    <li>Calculates average confidence score</li>
+                    <li>Creates a new extraction record with <code>source_type='merged'</code></li>
+                    <li>Saves merged result to:<br>
+                        <code>/Volumes/.../customers/{c}/{b}/{u}/results/merged_{timestamp}.json</code>
+                    </li>
+                    <li>Stores references to source extractions in metadata field</li>
+                    <li>Updates Lakebase with new extraction record</li>
+                    <li>Redirects to History page filtered by use case</li>
+                </ol>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Deduplication</div>
+                    <p>
+                        <strong>Nodes:</strong> Merged by comparing <code>name</code> field. If a node appears in both sources, 
+                        properties from the first source take precedence.<br><br>
+                        <strong>Edges:</strong> Merged by comparing <code>source</code>, <code>target</code>, and <code>type</code> fields. 
+                        Duplicate edges are removed.
+                    </p>
+                </div>
+
+                <h3>Viewing Merged Results</h3>
+                <p>
+                    After merging:
+                </p>
+                <ul>
+                    <li>The merged extraction appears in the History page with "Merged" badge</li>
+                    <li>You can view it in ERD Diagram or Graph View like any other extraction</li>
+                    <li>The visualization shows combined nodes and edges from both sources</li>
+                    <li>Metadata indicates which source extractions were merged</li>
+                    <li>You can export the merged result in any supported format</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 10: EXPORTING RESULTS -->
+    <!-- ============================================== -->
+    <div id="exporting-results" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Exporting Results</h2>
+                
+                <h3>JSON Export</h3>
+                <p>
+                    DataGraph AI supports JSON export for your extracted data models. The JSON file contains:
+                </p>
+                <ul>
+                    <li><strong>Nodes:</strong> Complete list of all database objects (tables, views, functions, procedures, volumes, models)</li>
+                    <li><strong>Edges:</strong> All relationships including foreign keys, dependencies, and lineage</li>
+                    <li><strong>Metadata:</strong> Extraction details including confidence score, model used, timestamps, and source information</li>
+                    <li><strong>Format:</strong> Standard JSON structure: <code>{ nodes: [...], edges: [...], metadata: {...} }</code></li>
+                </ul>
+                <p>
+                    <strong>Use cases:</strong> API integration, further processing, backup, external analysis tools
+                </p>
+
+                <h3>How to Export JSON</h3>
+                <ol>
+                    <li>Navigate to ERD Diagram view</li>
+                    <li>Click "Download ERD JSON" button in the top area</li>
+                    <li>System generates JSON file with complete extraction data</li>
+                    <li>Browser automatically downloads the file as <code>erd_{catalog}_{schema}.json</code></li>
+                </ol>
+
+                <div class="info-box">
+                    <div class="info-box-title">📌 Export Page</div>
+                    <p>
+                        Use the dedicated Export page (<code>/export</code>) or click "Download ERD JSON" from the ERD Diagram view 
+                        to export your extracted data model as a JSON file.
+                    </p>
+                </div>
+
+                <h3>JSON Export Format</h3>
+                <p>
+                    The JSON export contains a complete representation of the extracted data model:
+                </p>
+                <div class="code-box">
+{
+  "nodes": [
+    {
+      "id": "table_customers",
+      "name": "customers",
+      "type": "table",
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "VARCHAR(255)",
+          "is_primary_key": true,
+          "is_nullable": false
+        },
+        ...
+      ]
+    },
+    ...
+  ],
+  "edges": [
+    {
+      "source": "orders",
+      "target": "customers",
+      "type": "foreign_key",
+      "columns": ["customer_id"]
+    },
+    ...
+  ],
+  "metadata": {
+    "session_id": "user_sql_1234567890",
+    "source_type": "sql_sources",
+    "source_product": "PostgreSQL",
+    "confidence": 95,
+    "node_count": 42,
+    "edge_count": 67,
+    "created_at": "2024-12-08T10:30:00Z"
+  }
+}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 11: HISTORY & MANAGEMENT -->
+    <!-- ============================================== -->
+    <div id="history" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Extraction History & Management</h2>
+                
+                <h3>Viewing Extraction History</h3>
+                <p>
+                    The History page (<code>/history</code>) provides a comprehensive view of all extractions across your organization:
+                </p>
+
+                <p><strong>Features:</strong></p>
+                <ul>
+                    <li><strong>Filterable table:</strong> Search and filter by customer, business unit, use case, source type, status</li>
+                    <li><strong>Sort options:</strong> Sort by date, status, node count, confidence</li>
+                    <li><strong>Quick actions:</strong> View, export, or delete extractions directly from the table</li>
+                    <li><strong>Status badges:</strong> Visual indicators for completed, processing, failed extractions</li>
+                </ul>
+
+                <h3>Use Case Context</h3>
+                <p>
+                    When viewing history from a specific use case (<code>/history?usecase={usecase_id}</code>), 
+                    the page filters to show only extractions for that use case. This is useful for:
+                </p>
+                <ul>
+                    <li>Tracking extraction history for a specific project</li>
+                    <li>Comparing different extraction runs</li>
+                    <li>Identifying which extractions to merge</li>
+                    <li>Monitoring extraction status over time</li>
+                </ul>
+
+                <h3>Extraction Metadata</h3>
+                <p>
+                    Each extraction record in the History table displays:
+                </p>
+                <ul>
+                    <li><strong>Session ID:</strong> Unique identifier (format: <code>{user}_{source}_{timestamp}</code>)</li>
+                    <li><strong>Source Type:</strong> sql_sources, power_bi, image_sources, databricks_sources, or merged</li>
+                    <li><strong>Status:</strong> uploading, processing, completed, failed</li>
+                    <li><strong>Created At:</strong> Timestamp of extraction start</li>
+                    <li><strong>Node Count:</strong> Number of extracted nodes</li>
+                    <li><strong>Edge Count:</strong> Number of extracted edges</li>
+                    <li><strong>Confidence:</strong> AI confidence score (0-100)</li>
+                    <li><strong>Model:</strong> AI model used for extraction</li>
+                    <li><strong>Source Product:</strong> Oracle, PostgreSQL, Power BI, etc.</li>
+                    <li><strong>Processing Time:</strong> Duration in seconds</li>
+                </ul>
+
+                <h3>Deleting Extractions</h3>
+                <p>
+                    You can delete extractions that are no longer needed:
+                </p>
+                <ol>
+                    <li>Navigate to History page</li>
+                    <li>Find the extraction you want to delete</li>
+                    <li>Click the delete icon (trash can)</li>
+                    <li>Confirm deletion in the popup dialog</li>
+                    <li>System removes the metadata record from Lakebase</li>
+                    <li>Files remain in Unity Catalog Volumes (manual cleanup required if needed)</li>
+                </ol>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Deletion Warning</div>
+                    <p>
+                        Deleting an extraction is permanent and cannot be undone. The metadata record is removed from Lakebase, 
+                        and the extraction will no longer appear in History or be available for merging. However, the result 
+                        files in Unity Catalog Volumes are not automatically deleted and require manual cleanup via Databricks.
+                    </p>
+                </div>
+
+                <h3>Use Case Detail Page</h3>
+                <p>
+                    The Use Case Detail page (<code>/usecases/detail?id={usecase_id}</code>) provides a focused view of a single use case:
+                </p>
+                <ul>
+                    <li><strong>Use case information:</strong> Name, description, tags, source type</li>
+                    <li><strong>Extraction list:</strong> All extractions for this use case</li>
+                    <li><strong>Quick actions:</strong> Upload new sources, start extraction, merge extractions</li>
+                    <li><strong>Breadcrumbs:</strong> Customer → Business Unit → Use Case navigation</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Tip</div>
+                    <p>
+                        Use the use case detail page as your primary workflow hub. It provides quick access to all 
+                        relevant actions and shows the complete extraction history in one place.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 12: BEST PRACTICES & TIPS -->
+    <!-- ============================================== -->
+    <div class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Best Practices & Tips</h2>
+                
+                <h3>Organizing Your Projects</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Consistent Naming</h4>
+                        <p>
+                            Use clear, descriptive names for customers, business units, and use cases. 
+                            Follow a naming convention like "Dept - Project Name" for consistency.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Logical Grouping</h4>
+                        <p>
+                            Group related use cases under the same business unit. Keep business units 
+                            focused on specific departments or functional areas.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Use Tags</h4>
+                        <p>
+                            Add tags to use cases for cross-cutting concerns like "production", "migration", 
+                            or "legacy". This makes filtering and searching easier.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>One Source Type Per Use Case</h4>
+                        <p>
+                            Create separate use cases for different source types, then merge their extractions 
+                            if needed. This keeps sources organized and traceable.
+                        </p>
+                    </div>
+                </div>
+
+                <h3>Optimizing Extraction Quality</h3>
+                
+                <p><strong>For SQL Files:</strong></p>
+                <ul>
+                    <li>Clean up comments and unnecessary whitespace before uploading</li>
+                    <li>Ensure DDL statements are syntactically correct</li>
+                    <li>Include all referenced objects (tables, views) in the same file or upload multiple files</li>
+                    <li>For very large files (&gt;96KB), consider splitting into logical modules</li>
+                </ul>
+
+                <p><strong>For Databricks Connection:</strong></p>
+                <ul>
+                    <li>Verify permissions before connecting (USE CATALOG, USE SCHEMA, SELECT on system tables)</li>
+                    <li>Use a dedicated SQL Warehouse for extractions to avoid impacting production workloads</li>
+                    <li>Extract one catalog.schema at a time for better organization</li>
+                    <li>If extraction fails with permission errors, contact your Databricks admin</li>
+                </ul>
+
+                <p><strong>For Power BI Files:</strong></p>
+                <ul>
+                    <li>Upload .pbix files directly if available (system extracts JSON automatically)</li>
+                    <li>If uploading JSON, ensure it's the complete ReportLayout.json from the .pbix archive</li>
+                    <li>Verify that all tables and relationships are defined in the Power BI model</li>
+                    <li>Complex DAX formulas may require Claude Sonnet 4 for best accuracy</li>
+                </ul>
+
+                <p><strong>For Diagram Images:</strong></p>
+                <ul>
+                    <li>Use high-resolution images (at least 1920x1080 recommended)</li>
+                    <li>Ensure text is legible and not blurred</li>
+                    <li>Include table names, column names, and relationship lines clearly</li>
+                    <li>Avoid hand-drawn diagrams if possible (digital diagrams work best)</li>
+                    <li>For PDFs, ensure they contain vector graphics or high-quality rasters</li>
+                </ul>
+
+                <h3>Model Selection Guidelines</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Choose Based on Context Window</h4>
+                        <p>
+                            Larger context windows (~128K+ tokens) are better for large SQL files or complex Power BI models. 
+                            The extraction page estimates file size in tokens and warns if it exceeds 50% of model context.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>For Standard Schemas</h4>
+                        <p>
+                            Any suitable foundation model will work for standard database schemas with clear table definitions 
+                            and relationships. Speed and cost may vary by model size.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>For Complex Schemas</h4>
+                        <p>
+                            Complex schemas with recursive CTEs, nested subqueries, or intricate relationships benefit from 
+                            larger models (70B+ parameters) or advanced models (Claude, GPT-4 class).
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>For Diagram Images</h4>
+                        <p>
+                            Vision-capable models work best with clean, professional diagrams. High resolution and clear labels 
+                            improve accuracy. Supported: Claude 3+, GPT-4o/vision, Gemini Pro Vision.
+                        </p>
+                    </div>
+                </div>
+
+                <h3>Merging Strategy</h3>
+                <p>
+                    When planning to merge extractions:
+                </p>
+                <ol>
+                    <li><strong>Extract from authoritative source first:</strong> Start with SQL or Databricks (most accurate)</li>
+                    <li><strong>Add complementary sources:</strong> Then extract from Power BI or diagrams for additional context</li>
+                    <li><strong>Review before merging:</strong> Check each extraction individually to ensure quality</li>
+                    <li><strong>Merge compatible sources:</strong> SQL + Diagrams or Power BI + Diagrams work well</li>
+                    <li><strong>Verify merged result:</strong> Review the combined model in ERD view to confirm correctness</li>
+                </ol>
+
+                <h3>Performance Tips</h3>
+                <ul>
+                    <li><strong>Parallel extractions:</strong> You can run multiple extractions in different use cases simultaneously</li>
+                    <li><strong>Background processing:</strong> For large files, start extraction and navigate away; check back later</li>
+                    <li><strong>History filtering:</strong> Use filters in History page for faster navigation in large organizations</li>
+                    <li><strong>Sidebar navigation:</strong> Use the hierarchical sidebar for quick access to specific use cases</li>
+                </ul>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Pro Tip: Iterative Refinement</div>
+                    <p>
+                        If extraction results are not satisfactory, you can run another extraction with:
+                        <ul style="margin-top: 8px;">
+                            <li>Different AI model (e.g., upgrade from Llama 8B to Claude Sonnet 4)</li>
+                            <li>Cleaned-up source files (remove comments, fix syntax)</li>
+                            <li>Better diagram images (higher resolution, clearer labels)</li>
+                        </ul>
+                        Then compare results in History and choose the best extraction, or merge multiple extractions 
+                        for a more comprehensive model.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGE 13: TROUBLESHOOTING -->
+    <!-- ============================================== -->
+    <div id="troubleshooting" class="page content-page">
+        <div class="page-content">
+            <div class="content-section">
+                <h2>Troubleshooting</h2>
+                
+                <h3>Common Issues and Solutions</h3>
+
+                <h4>Extraction Status: Failed</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Invalid SQL syntax in uploaded files</li>
+                    <li>Unsupported SQL dialect or features</li>
+                    <li>Corrupted Power BI file or missing ReportLayout.json</li>
+                    <li>Diagram image is too low quality or text is illegible</li>
+                    <li>AI model timeout (very large files)</li>
+                    <li>Permissions error (Databricks connection)</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Check error message in extraction record for specific details</li>
+                    <li>Validate SQL syntax using a database IDE before uploading</li>
+                    <li>Try a different AI model (upgrade to Claude Sonnet 4 for better handling)</li>
+                    <li>Split very large files into smaller modules</li>
+                    <li>For diagrams, try uploading a higher resolution version</li>
+                    <li>For Databricks, verify permissions with workspace administrator</li>
+                </ul>
+
+                <h4>Low Confidence Score</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Complex or non-standard SQL patterns</li>
+                    <li>Ambiguous relationships in source files</li>
+                    <li>Diagram image quality issues</li>
+                    <li>AI model uncertainty</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Review extraction results manually to verify correctness</li>
+                    <li>Try a more advanced model (Llama 70B or Claude Sonnet 4)</li>
+                    <li>Add explicit foreign key constraints to SQL if missing</li>
+                    <li>For diagrams, ensure relationship lines are clearly visible</li>
+                    <li>Consider merging with another source for validation</li>
+                </ul>
+
+                <h4>Merge Failed</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Selected extractions are the same source type</li>
+                    <li>One or both extractions have <code>status='failed'</code></li>
+                    <li>Extractions belong to different use cases</li>
+                    <li>Network timeout during merge processing</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Verify both extractions have <code>status='completed'</code></li>
+                    <li>Check that source types are different (e.g., SQL + Diagrams, not SQL + SQL)</li>
+                    <li>Ensure both extractions belong to the same use case</li>
+                    <li>Retry the merge operation</li>
+                </ul>
+
+                <h4>Missing Nodes or Edges</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Tables/views/functions not defined in source files</li>
+                    <li>Foreign keys not explicitly declared</li>
+                    <li>AI model did not detect implicit relationships</li>
+                    <li>Diagram image missing some elements</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Ensure all referenced objects are included in source files</li>
+                    <li>Add explicit foreign key constraints if missing</li>
+                    <li>Try a more advanced AI model</li>
+                    <li>Merge with another source that contains the missing elements</li>
+                    <li>For Databricks, verify all objects exist in the specified catalog.schema</li>
+                </ul>
+
+                <h4>Databricks Connection Errors</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Incorrect host URL format</li>
+                    <li>Invalid catalog or schema name</li>
+                    <li>Missing SQL Warehouse HTTP path</li>
+                    <li>Insufficient permissions (USE CATALOG, USE SCHEMA, SELECT)</li>
+                    <li>SQL Warehouse is stopped or suspended</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Verify host URL format: <code>https://your-workspace.cloud.databricks.com</code> (no trailing slash)</li>
+                    <li>Check catalog and schema names for typos</li>
+                    <li>Ensure SQL Warehouse HTTP path is correct (format: <code>/sql/1.0/warehouses/...</code>)</li>
+                    <li>Request permissions from Databricks workspace administrator</li>
+                    <li>Start SQL Warehouse if stopped</li>
+                    <li>Check service principal credentials if using OAuth M2M</li>
+                </ul>
+
+                <h4>ERD or Graph View Not Loading</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Extraction is still in <code>status='processing'</code></li>
+                    <li>No extraction session ID provided in URL</li>
+                    <li>Result file missing or corrupted</li>
+                    <li>Browser cache issue</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Wait for extraction to complete (check History page)</li>
+                    <li>Navigate to visualization via use case detail or history page (provides correct URL)</li>
+                    <li>Clear browser cache and reload</li>
+                    <li>Try a different browser</li>
+                    <li>Check browser console for JavaScript errors</li>
+                </ul>
+
+                <h4>Export Not Working</h4>
+                <p><strong>Possible causes:</strong></p>
+                <ul>
+                    <li>Browser blocked download</li>
+                    <li>Large file size causing timeout</li>
+                    <li>No extraction data loaded</li>
+                </ul>
+                <p><strong>Solutions:</strong></p>
+                <ul>
+                    <li>Check browser download settings and allow downloads from the application</li>
+                    <li>For large models, try exporting JSON first (smaller file), then convert locally if needed</li>
+                    <li>Ensure you're viewing a completed extraction before exporting</li>
+                    <li>Try a different export format</li>
+                </ul>
+
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ Need Help?</div>
+                    <p>
+                        If you encounter issues not listed here:
+                        <ul style="margin-top: 8px;">
+                            <li>Check the application logs (if you have admin access)</li>
+                            <li>Contact your Databricks workspace administrator</li>
+                            <li>Review the extraction error message in History page</li>
+                            <li>Try the "Feedback" page to report bugs or request features</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+

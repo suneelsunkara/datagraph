@@ -1,0 +1,191 @@
+{
+  "schema_name": "sqlserver_realestate_schema_060",
+  "database": "SQLSERVER",
+  "domain": "realestate",
+  "files": [
+    "sqlserver-tables.sql",
+    "sqlserver-views.sql",
+    "sqlserver-functions.sql",
+    "sqlserver-procedures.sql",
+    "sqlserver-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "realestate.properties",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.agents",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.listings",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.offers",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.buyers",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.transactions",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.audit_log",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "realestate.active_properties",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "realestate.properties_summary"
+    },
+    {
+      "id": "realestate.recent_agents",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "realestate.properties_summary"
+    },
+    {
+      "id": "realestate.properties_summary",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "realestate.hierarchy",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "realestate.above_average_listings",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "realestate.get_above_average_count",
+      "type": "function",
+      "source_file": "sqlserver-functions.sql"
+    },
+    {
+      "id": "realestate.update_properties_stats",
+      "type": "procedure",
+      "source_file": "sqlserver-procedures.sql"
+    },
+    {
+      "id": "realestate.properties_audit_trigger",
+      "type": "trigger",
+      "source_file": "sqlserver-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "realestate.agents",
+      "to": "realestate.properties",
+      "type": "foreign_key"
+    },
+    {
+      "from": "realestate.listings",
+      "to": "realestate.agents",
+      "type": "foreign_key"
+    },
+    {
+      "from": "realestate.offers",
+      "to": "realestate.listings",
+      "type": "foreign_key"
+    },
+    {
+      "from": "realestate.buyers",
+      "to": "realestate.offers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "realestate.transactions",
+      "to": "realestate.buyers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "realestate.active_properties",
+      "to": "realestate.properties",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "realestate.recent_agents",
+      "to": "realestate.agents",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "realestate.properties_summary",
+      "to": "realestate.active_properties",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "realestate.properties_summary",
+      "to": "realestate.recent_agents",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "realestate.hierarchy",
+      "to": "realestate.properties",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "realestate.above_average_listings",
+      "to": "realestate.listings",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "realestate.get_above_average_count",
+      "to": "realestate.listings",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "realestate.update_properties_stats",
+      "to": "realestate.properties",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "realestate.update_properties_stats",
+      "to": "realestate.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "realestate.properties_audit_trigger",
+      "to": "realestate.properties",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "realestate.properties_audit_trigger",
+      "to": "realestate.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 6,
+    "total_edge_types": 8
+  }
+}

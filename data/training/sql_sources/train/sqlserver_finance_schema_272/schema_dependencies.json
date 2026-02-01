@@ -1,0 +1,191 @@
+{
+  "schema_name": "sqlserver_finance_schema_272",
+  "database": "SQLSERVER",
+  "domain": "finance",
+  "files": [
+    "sqlserver-tables.sql",
+    "sqlserver-views.sql",
+    "sqlserver-functions.sql",
+    "sqlserver-procedures.sql",
+    "sqlserver-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "finance.accounts",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.customers",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.transactions",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.portfolios",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.securities",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.loans",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.audit_log",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "finance.active_accounts",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "finance.accounts_summary"
+    },
+    {
+      "id": "finance.recent_customers",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "finance.accounts_summary"
+    },
+    {
+      "id": "finance.accounts_summary",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "finance.hierarchy",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "finance.above_average_transactions",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "finance.get_above_average_count",
+      "type": "function",
+      "source_file": "sqlserver-functions.sql"
+    },
+    {
+      "id": "finance.update_accounts_stats",
+      "type": "procedure",
+      "source_file": "sqlserver-procedures.sql"
+    },
+    {
+      "id": "finance.accounts_audit_trigger",
+      "type": "trigger",
+      "source_file": "sqlserver-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "finance.customers",
+      "to": "finance.accounts",
+      "type": "foreign_key"
+    },
+    {
+      "from": "finance.transactions",
+      "to": "finance.customers",
+      "type": "foreign_key"
+    },
+    {
+      "from": "finance.portfolios",
+      "to": "finance.transactions",
+      "type": "foreign_key"
+    },
+    {
+      "from": "finance.securities",
+      "to": "finance.portfolios",
+      "type": "foreign_key"
+    },
+    {
+      "from": "finance.loans",
+      "to": "finance.securities",
+      "type": "foreign_key"
+    },
+    {
+      "from": "finance.active_accounts",
+      "to": "finance.accounts",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "finance.recent_customers",
+      "to": "finance.customers",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "finance.accounts_summary",
+      "to": "finance.active_accounts",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "finance.accounts_summary",
+      "to": "finance.recent_customers",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "finance.hierarchy",
+      "to": "finance.accounts",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "finance.above_average_transactions",
+      "to": "finance.transactions",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "finance.get_above_average_count",
+      "to": "finance.transactions",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "finance.update_accounts_stats",
+      "to": "finance.accounts",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "finance.update_accounts_stats",
+      "to": "finance.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "finance.accounts_audit_trigger",
+      "to": "finance.accounts",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "finance.accounts_audit_trigger",
+      "to": "finance.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 6,
+    "total_edge_types": 8
+  }
+}

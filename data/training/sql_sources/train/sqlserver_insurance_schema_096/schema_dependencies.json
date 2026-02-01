@@ -1,0 +1,191 @@
+{
+  "schema_name": "sqlserver_insurance_schema_096",
+  "database": "SQLSERVER",
+  "domain": "insurance",
+  "files": [
+    "sqlserver-tables.sql",
+    "sqlserver-views.sql",
+    "sqlserver-functions.sql",
+    "sqlserver-procedures.sql",
+    "sqlserver-triggers.sql"
+  ],
+  "nodes": [
+    {
+      "id": "insurance.policies",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.policyholders",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.claims",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.premiums",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.agents",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.beneficiaries",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.audit_log",
+      "type": "table",
+      "source_file": "sqlserver-tables.sql"
+    },
+    {
+      "id": "insurance.active_policies",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "insurance.policies_summary"
+    },
+    {
+      "id": "insurance.recent_policyholders",
+      "type": "cte",
+      "source_file": "sqlserver-views.sql",
+      "parent_object": "insurance.policies_summary"
+    },
+    {
+      "id": "insurance.policies_summary",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "insurance.hierarchy",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "insurance.above_average_claims",
+      "type": "view",
+      "source_file": "sqlserver-views.sql"
+    },
+    {
+      "id": "insurance.get_above_average_count",
+      "type": "function",
+      "source_file": "sqlserver-functions.sql"
+    },
+    {
+      "id": "insurance.update_policies_stats",
+      "type": "procedure",
+      "source_file": "sqlserver-procedures.sql"
+    },
+    {
+      "id": "insurance.policies_audit_trigger",
+      "type": "trigger",
+      "source_file": "sqlserver-triggers.sql",
+      "trigger_timing": "after",
+      "trigger_events": [
+        "insert",
+        "update",
+        "delete"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "insurance.policyholders",
+      "to": "insurance.policies",
+      "type": "foreign_key"
+    },
+    {
+      "from": "insurance.claims",
+      "to": "insurance.policyholders",
+      "type": "foreign_key"
+    },
+    {
+      "from": "insurance.premiums",
+      "to": "insurance.claims",
+      "type": "foreign_key"
+    },
+    {
+      "from": "insurance.agents",
+      "to": "insurance.premiums",
+      "type": "foreign_key"
+    },
+    {
+      "from": "insurance.beneficiaries",
+      "to": "insurance.agents",
+      "type": "foreign_key"
+    },
+    {
+      "from": "insurance.active_policies",
+      "to": "insurance.policies",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "insurance.recent_policyholders",
+      "to": "insurance.policyholders",
+      "type": "cte_dependency"
+    },
+    {
+      "from": "insurance.policies_summary",
+      "to": "insurance.active_policies",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "insurance.policies_summary",
+      "to": "insurance.recent_policyholders",
+      "type": "view_uses_cte"
+    },
+    {
+      "from": "insurance.hierarchy",
+      "to": "insurance.policies",
+      "type": "recursive_cte"
+    },
+    {
+      "from": "insurance.above_average_claims",
+      "to": "insurance.claims",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "insurance.get_above_average_count",
+      "to": "insurance.claims",
+      "type": "subquery_dependency"
+    },
+    {
+      "from": "insurance.update_policies_stats",
+      "to": "insurance.policies",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "insurance.update_policies_stats",
+      "to": "insurance.audit_log",
+      "type": "procedure_dependency"
+    },
+    {
+      "from": "insurance.policies_audit_trigger",
+      "to": "insurance.policies",
+      "type": "trigger_on_table"
+    },
+    {
+      "from": "insurance.policies_audit_trigger",
+      "to": "insurance.audit_log",
+      "type": "trigger_modifies_table"
+    }
+  ],
+  "metadata": {
+    "phase": "1+2+3",
+    "has_ctes": true,
+    "has_triggers": true,
+    "has_subqueries": true,
+    "has_foreign_keys": true,
+    "has_materialized_views": false,
+    "has_recursive_ctes": true,
+    "complexity_level": "advanced",
+    "total_node_types": 6,
+    "total_edge_types": 8
+  }
+}
